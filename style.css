@@ -514,8 +514,8 @@ button:active {
 
 /* МІНІ-ІГРИ ЗА АЛМАЗ (HETMAN 1.6 MINI) */
 .minigame-parchment {
-    max-width: 820px;
-    width: 96%;
+    max-width: 960px;
+    width: 97%;
     padding: 14px 18px;
 }
 
@@ -548,7 +548,41 @@ button:active {
     font-weight: 700;
 }
 
+.gadget-stage {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+}
+
+.gadget-side-pad {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    flex-shrink: 0;
+}
+
+.gadget-btn {
+    width: 62px;
+    height: 62px;
+    border-radius: 50%;
+    font-size: 1.35rem;
+    font-weight: 900;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 4px 0 #3a1d08, 0 6px 12px rgba(0, 0, 0, 0.35);
+    touch-action: none;
+}
+
+.gadget-btn:active {
+    transform: translateY(3px);
+    box-shadow: 0 1px 0 #3a1d08;
+}
+
 #minigameCanvas {
+    flex: 1;
+    max-width: 720px;
     width: 100%;
     max-height: 52vh;
     background: #121826;
@@ -569,9 +603,9 @@ button:active {
 
 .minigame-controls-row button {
     min-width: 54px;
-    height: 44px;
-    padding: 0 12px;
-    font-size: 1.1rem;
+    height: 40px;
+    padding: 0 14px;
+    font-size: 1rem;
     border-radius: 8px;
 }
 
@@ -580,4 +614,38 @@ button:active {
     color: #fff;
     border-color: #ffd700;
     padding: 0 16px;
+}
+
+/* ЧОРНО-БІЛИЙ ГАДЖЕТ ДЛЯ МІНІ-ГРИ «КРАСИВИЙ ВОВК / КОЗАК ЛОВИТЬ ЯЙЦЯ» */
+.minigame-bw-mode #minigameCanvas {
+    filter: grayscale(100%) contrast(145%) brightness(105%);
+    background: #e9ece6;
+    border-color: #111111;
+    border-radius: 6px;
+}
+
+.minigame-bw-mode .gadget-btn {
+    background: #f4f4f4;
+    color: #111111;
+    border: 3px solid #111111;
+    box-shadow: 0 4px 0 #111111, 0 6px 12px rgba(0, 0, 0, 0.25);
+}
+
+.minigame-bw-mode .minigame-stats {
+    background: #111111;
+    color: #ffffff;
+    border-color: #111111;
+}
+
+/* ЗБІЛЬШЕНІ ІКОНКИ ГОРІЛКИ, СЕРДЕЧКА, НОЖИКА ТА ПІСТОЛЯ */
+#hp-bar {
+    font-size: 1.55rem;
+    letter-spacing: 2px;
+}
+
+.hud-icon {
+    width: 34px !important;
+    height: 34px !important;
+    object-fit: contain;
+    vertical-align: middle;
 }

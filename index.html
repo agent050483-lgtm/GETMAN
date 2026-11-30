@@ -109,12 +109,18 @@
                 <div id="minigame-hud-stats" class="minigame-stats">Очки: 0 | Час: 20с</div>
             </div>
             <p id="minigame-hint" class="minigame-hint"></p>
-            <canvas id="minigameCanvas" width="760" height="390"></canvas>
+            <div class="gadget-stage">
+                <div class="gadget-side-pad gadget-left-pad">
+                    <button id="mg-btn-left" class="gadget-btn" type="button" title="Вліво">◀</button>
+                    <button id="mg-btn-up" class="gadget-btn" type="button" title="Вгору">▲</button>
+                </div>
+                <canvas id="minigameCanvas" width="760" height="390"></canvas>
+                <div class="gadget-side-pad gadget-right-pad">
+                    <button id="mg-btn-down" class="gadget-btn" type="button" title="Вниз / Дія">▼</button>
+                    <button id="mg-btn-right" class="gadget-btn" type="button" title="Вправо">▶</button>
+                </div>
+            </div>
             <div class="minigame-controls-row">
-                <button id="mg-btn-left" type="button">◀</button>
-                <button id="mg-btn-up" type="button">▲</button>
-                <button id="mg-btn-down" type="button">▼</button>
-                <button id="mg-btn-right" type="button">▶</button>
                 <button id="mg-btn-action" type="button" class="mg-act-btn">⚡ Дія / Постріл</button>
             </div>
             <div class="modal-actions">
