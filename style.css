@@ -278,13 +278,13 @@ html, body {
 .level-card {
     background: rgba(255, 248, 230, 0.88);
     border: 2px solid #5c3317;
-    border-radius: 8px;
-    padding: 5px 8px;
+    border-radius: 10px;
+    padding: 7px 10px;
     cursor: pointer;
     display: flex;
     align-items: center;
-    gap: 10px;
-    min-height: 0;
+    gap: 12px;
+    min-height: 86px;
     overflow: hidden;
     box-shadow: 0 2px 5px rgba(43, 24, 10, 0.22);
 }
@@ -296,11 +296,11 @@ html, body {
 }
 
 .level-thumb {
-    width: 122px;
-    height: 100%;
-    max-height: 56px;
+    width: 168px;
+    height: 86px;
+    max-height: 86px;
     flex-shrink: 0;
-    border-radius: 5px;
+    border-radius: 6px;
     border: 2px solid #5c3317;
 }
 

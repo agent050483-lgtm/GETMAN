@@ -92,6 +92,10 @@ const SPRITE_PATHS = {
     hero_jump_5: 'hero_jump_5.png',
     bg_village: 'ukraine_village_bg.jpg', // Запасне фото, якщо відео ще не завантажилось
     bg_bridge: 'crimean_bridge_bg.jpg',
+    moskva_stamp: 'moskva_stamp.png',
+    ladder: 'ladder_sprite.png',
+    rope: 'rope_sprite.png',
+    grass_parallax: 'grass_parallax.png',
     bg_sich: 'zaporozhska_sich_bg.jpg', // Запасне фото, якщо відео Запорозької Січі ще не завантажилось
     khmelnychchyna_bg: 'khmelnychchyna_bg_6.jpg',
     flying_car: 'flying_car.png',
@@ -152,7 +156,7 @@ for (let key in SPRITE_PATHS) {
     const img = new Image();
     img.src = SPRITE_PATHS[key];
     img.loaded = false;
-    img.onload = () => { img.loaded = true; };
+    img.onload = () => { img.loaded = true; if (typeof renderLevelsGrid === 'function') renderLevelsGrid(); };
     sprites[key] = img;
 }
 
@@ -534,13 +538,14 @@ const LEVELS = [
     {
         era: 1,
         shortTitle: "6. ПОВНОМАСШТАБНА ВІЙНА (2022)",
-        desc: "Масштабна оборона міст, незламність та контрнаступи ЗСУ.",
+        desc: "Оборона міст, контрнаступи ЗСУ та затоплення крейсера «Москва».",
         name: "РІВЕНЬ 6: ПОВНОМАСШТАБНА ВІЙНА — БИТВА ЗА ВОЛЮ",
-        historyTitle: "ПОВНОМАСШТАБНА ВІЙНА В УКРАЇНІ — ОПІР ТА ВИЗВОЛЕННЯ",
-        historyText: "Від оборони столиці й півдня до звільнення українських міст від окупантів. Кожен крок наближає перемогу.",
+        historyTitle: "ПОВНОМАСШТАБНА ВІЙНА ТА ЗНИЩЕННЯ КРЕЙСЕРА «МОСКВА»",
+        historyText: "Від оборони столиці й півдня до звільнення українських міст від окупантів. Ракетний крейсер «Москва» затонув 14 квітня 2022 року внаслідок удару двома ракетами «Нептун» берегового ракетного комплексу РК-360МЦ «Нептун» ВМС України, коли крейсер перебував у районі острова Зміїний.",
         sky: ["#263238", "#546e7a"],
         ground: "#3e4732",
         sceneType: "modern_war",
+        thumbKey: "moskva_stamp",
         flyingCar: false
     },
     {
@@ -645,8 +650,8 @@ function renderLevelsGrid() {
 
         const cvs = document.createElement('canvas');
         cvs.className = 'level-thumb';
-        cvs.width = 220;
-        cvs.height = 68;
+        cvs.width = 280;
+        cvs.height = 140;
         drawLevelThumbnail(cvs, lvl);
 
         const info = document.createElement('div');
@@ -673,6 +678,10 @@ function drawLevelThumbnail(cvs, lvl) {
     const w = cvs.width;
     const h = cvs.height;
 
+    if (lvl.thumbKey && sprites[lvl.thumbKey] && sprites[lvl.thumbKey].loaded) {
+        tctx.drawImage(sprites[lvl.thumbKey], 0, 0, w, h);
+        return;
+    }
     if (lvl.bgKey && sprites[lvl.bgKey] && sprites[lvl.bgKey].loaded) {
         tctx.drawImage(sprites[lvl.bgKey], 0, 0, w, h);
         return;
@@ -926,7 +935,7 @@ function buildLevelPlatforms(lvl, groundY) {
         }));
     }
 
-    // Нова перебудова платформ 1-ї епохи (4 поверхи вгору, колайдер точно по стежці)
+    // Нова перебудова платформ 1-ї епохи (високі яруси, куди не дострибнути подвійним стрибком — потрібен канат або драбина)
     const layout = [
         // 1-й поверх вгору (стежка на groundY - 155)
         { specIdx: 4, x: 300,  pathY: groundY - 155, w: 280 },
@@ -936,23 +945,23 @@ function buildLevelPlatforms(lvl, groundY) {
         { specIdx: 2, x: 2760, pathY: groundY - 155, w: 360 },
         { specIdx: 3, x: 3360, pathY: groundY - 155, w: 330 },
 
-        // 2-й поверх вгору (стежка на groundY - 310)
-        { specIdx: 6, x: 480,  pathY: groundY - 310, w: 310 },
-        { specIdx: 1, x: 1240, pathY: groundY - 310, w: 360 },
-        { specIdx: 7, x: 1950, pathY: groundY - 310, w: 300 },
-        { specIdx: 3, x: 2590, pathY: groundY - 310, w: 340 },
-        { specIdx: 0, x: 3200, pathY: groundY - 310, w: 350 },
+        // 2-й поверх вгору (високий ярус на groundY - 395 — не дострибнути подвійним стрибком, лише по драбині/канату)
+        { specIdx: 6, x: 480,  pathY: groundY - 395, w: 310 },
+        { specIdx: 1, x: 1240, pathY: groundY - 395, w: 360 },
+        { specIdx: 7, x: 1950, pathY: groundY - 395, w: 300 },
+        { specIdx: 3, x: 2590, pathY: groundY - 395, w: 340 },
+        { specIdx: 0, x: 3200, pathY: groundY - 395, w: 350 },
 
-        // 3-й поверх вгору (стежка на groundY - 465)
-        { specIdx: 2, x: 700,  pathY: groundY - 465, w: 350 },
-        { specIdx: 0, x: 1740, pathY: groundY - 465, w: 380 },
-        { specIdx: 5, x: 2400, pathY: groundY - 465, w: 330 },
-        { specIdx: 2, x: 3020, pathY: groundY - 465, w: 360 },
+        // 3-й поверх вгору (стежка на groundY - 565)
+        { specIdx: 2, x: 700,  pathY: groundY - 565, w: 350 },
+        { specIdx: 0, x: 1740, pathY: groundY - 565, w: 380 },
+        { specIdx: 5, x: 2400, pathY: groundY - 565, w: 330 },
+        { specIdx: 2, x: 3020, pathY: groundY - 565, w: 360 },
 
-        // 4-й поверх вгору (стежка на groundY - 620)
-        { specIdx: 3, x: 1020, pathY: groundY - 620, w: 380 },
-        { specIdx: 0, x: 2240, pathY: groundY - 620, w: 440 },
-        { specIdx: 1, x: 2900, pathY: groundY - 620, w: 400 }
+        // 4-й поверх вгору (висока цитадель на groundY - 820 — лише по канату або драбині)
+        { specIdx: 3, x: 1020, pathY: groundY - 820, w: 380 },
+        { specIdx: 0, x: 2240, pathY: groundY - 820, w: 440 },
+        { specIdx: 1, x: 2900, pathY: groundY - 820, w: 400 }
     ];
 
     return layout.map(item => {
@@ -990,8 +999,8 @@ function buildSixEnemiesForLevel(lvl, groundY, levelPlatforms) {
 
     return placements.map((pl, i) => {
         const template = pool[i % pool.length];
-        const ew = Math.round((template.flying ? 86 : 82) * 1.5);
-        const eh = Math.round((template.flying ? 74 : 130) * 1.5);
+        const ew = Math.round((template.flying ? 86 : 82) * 1.2);
+        const eh = Math.round((template.flying ? 74 : 130) * 1.2);
 
         let minBoundX = 200;
         let maxBoundX = LEVEL_WIDTH - 240;
@@ -1081,21 +1090,23 @@ function initLevel(levelIdx) {
     platforms = buildLevelPlatforms(lvl, groundY);
 
     ladders = lvl.flyingCar ? [] : (lvl.era === 0 ? [
-        { x: 540,  y: groundY - 310, w: 40, h: 310 },
-        { x: 1560, y: groundY - 310, w: 40, h: 155 },
-        { x: 2040, y: groundY - 465, w: 40, h: 310 },
-        { x: 2860, y: groundY - 310, w: 40, h: 310 }
+        { x: 550,  y: groundY - 395, w: 54, h: 395 },
+        { x: 1480, y: groundY - 395, w: 54, h: 240 },
+        { x: 2040, y: groundY - 565, w: 54, h: 410 },
+        { x: 2740, y: groundY - 395, w: 54, h: 395 },
+        { x: 3180, y: groundY - 820, w: 54, h: 425 }
     ] : [
-        { x: 560,  y: groundY - 330, w: 40, h: 330 },
-        { x: 1560, y: groundY - 330, w: 40, h: 165 },
-        { x: 2040, y: groundY - 495, w: 40, h: 330 },
-        { x: 2860, y: groundY - 330, w: 40, h: 330 }
+        { x: 560,  y: groundY - 330, w: 54, h: 330 },
+        { x: 1560, y: groundY - 330, w: 54, h: 165 },
+        { x: 2040, y: groundY - 495, w: 54, h: 330 },
+        { x: 2860, y: groundY - 330, w: 54, h: 330 }
     ]);
 
     ropes = lvl.flyingCar ? [] : (lvl.era === 0 ? [
-        { x: 930,  y: groundY - 465, h: 310 },
-        { x: 1220, y: groundY - 620, h: 310 },
-        { x: 2480, y: groundY - 620, h: 310 }
+        { x: 930,  y: groundY - 565, h: 410 },
+        { x: 1260, y: groundY - 820, h: 425 },
+        { x: 2480, y: groundY - 820, h: 425 },
+        { x: 3320, y: groundY - 395, h: 395 }
     ] : [
         { x: 940,  y: groundY - 495, h: 330 },
         { x: 1220, y: groundY - 660, h: 330 },
@@ -1104,8 +1115,8 @@ function initLevel(levelIdx) {
 
     crates = lvl.flyingCar ? [] : [
         { x: 270,  y: groundY - 58,  w: 58, h: 58, hits: 0, maxHits: 2, reward: 'pistol', broken: false, vx: 0, vy: 0, hitCooldown: 0 },
-        { x: 1380, y: groundY - 388, w: 58, h: 58, hits: 0, maxHits: 2, reward: 'heart',  broken: false, vx: 0, vy: 0, hitCooldown: 0 },
-        { x: 2360, y: groundY - 718, w: 58, h: 58, hits: 0, maxHits: 2, reward: 'pistol', broken: false, vx: 0, vy: 0, hitCooldown: 0 }
+        { x: 1380, y: (lvl.era === 0 ? groundY - 453 : groundY - 388), w: 58, h: 58, hits: 0, maxHits: 2, reward: 'heart',  broken: false, vx: 0, vy: 0, hitCooldown: 0 },
+        { x: 2360, y: (lvl.era === 0 ? groundY - 878 : groundY - 718), w: 58, h: 58, hits: 0, maxHits: 2, reward: 'pistol', broken: false, vx: 0, vy: 0, hitCooldown: 0 }
     ];
 
     barrels = lvl.flyingCar ? [] : [
@@ -1839,33 +1850,53 @@ function drawWaistHighWheatField(ctx, startX, endX, groundY, heroH, nowSec) {
         drawPoppy(ctx, sx, groundY, sway);
     }
 
-    // ДРАБИНИ
+    // ДРАБИНИ (новий спрайт ladder_sprite.png)
     for (let lad of ladders) {
-        ctx.fillStyle = "#8d5524";
-        ctx.fillRect(lad.x, lad.y, 6, lad.h);
-        ctx.fillRect(lad.x + lad.w - 6, lad.y, 6, lad.h);
-        ctx.fillStyle = "#d2995b";
-        for (let y = lad.y + 14; y < lad.y + lad.h; y += 22) {
-            ctx.fillRect(lad.x, y, lad.w, 5);
+        if (sprites.ladder && sprites.ladder.loaded) {
+            const drawW = Math.max(lad.w + 18, 66);
+            const drawX = lad.x + Math.round((lad.w - drawW) / 2);
+            const segH = Math.max(130, Math.round(drawW * 2.4));
+            for (let curY = lad.y; curY < lad.y + lad.h; curY += segH) {
+                const remH = Math.min(segH, (lad.y + lad.h) - curY);
+                const srcH = Math.round(sprites.ladder.naturalHeight * (remH / segH));
+                ctx.drawImage(sprites.ladder, 0, 0, sprites.ladder.naturalWidth, srcH, drawX, curY, drawW, remH);
+            }
+        } else {
+            ctx.fillStyle = "#8d5524";
+            ctx.fillRect(lad.x, lad.y, 6, lad.h);
+            ctx.fillRect(lad.x + lad.w - 6, lad.y, 6, lad.h);
+            ctx.fillStyle = "#d2995b";
+            for (let y = lad.y + 14; y < lad.y + lad.h; y += 22) {
+                ctx.fillRect(lad.x, y, lad.w, 5);
+            }
         }
     }
 
-    // КАНАТИ
+    // КАНАТИ (новий спрайт rope_sprite.png)
     for (let rp of ropes) {
-        ctx.save();
-        ctx.strokeStyle = "#e3b341";
-        ctx.lineWidth = 6;
-        ctx.setLineDash([10, 4]);
-        ctx.beginPath();
-        ctx.moveTo(rp.x, rp.y);
-        ctx.lineTo(rp.x, rp.y + rp.h);
-        ctx.stroke();
-        // Вузол знизу каната
-        ctx.fillStyle = "#b57238";
-        ctx.beginPath();
-        ctx.arc(rp.x, rp.y + rp.h, 8, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.restore();
+        if (sprites.rope && sprites.rope.loaded) {
+            const ropeW = 18;
+            const tileH = 96;
+            for (let curY = rp.y; curY < rp.y + rp.h; curY += tileH) {
+                const remH = Math.min(tileH, (rp.y + rp.h) - curY);
+                const srcH = Math.round(sprites.rope.naturalHeight * (remH / tileH));
+                ctx.drawImage(sprites.rope, 0, 0, sprites.rope.naturalWidth, srcH, rp.x - ropeW / 2, curY, ropeW, remH);
+            }
+        } else {
+            ctx.save();
+            ctx.strokeStyle = "#e3b341";
+            ctx.lineWidth = 6;
+            ctx.setLineDash([10, 4]);
+            ctx.beginPath();
+            ctx.moveTo(rp.x, rp.y);
+            ctx.lineTo(rp.x, rp.y + rp.h);
+            ctx.stroke();
+            ctx.fillStyle = "#b57238";
+            ctx.beginPath();
+            ctx.arc(rp.x, rp.y + rp.h, 8, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+        }
     }
 
     // ПЛАТФОРМИ 4 ПОВЕРХІВ
@@ -2119,6 +2150,21 @@ function drawWaistHighWheatField(ctx, startX, endX, groundY, heroH, nowSec) {
         ctx.fillRect(LEVEL_FINISH_X + 8, groundY - 140, 60, 20);
         ctx.fillStyle = "#ffd700";
         ctx.fillRect(LEVEL_FINISH_X + 8, groundY - 120, 60, 20);
+    }
+
+    // ПАРАЛАКС-ТРАВА ПУЧКАМИ НА ПЕРЕДНЬОМУ ПЛАНІ (трохи вище стопи козака)
+    if (sprites.grass_parallax && sprites.grass_parallax.loaded) {
+        const grassH = Math.round(currentHeroH * 0.25); // ~33px при зрості козака 132px (трохи вище стопи)
+        const grassW = Math.round(grassH * (sprites.grass_parallax.naturalWidth / sprites.grass_parallax.naturalHeight));
+        const parallaxShift = Math.floor(cameraX * 0.14);
+        const stepX = grassW + 175;
+        ctx.save();
+        for (let gx = -stepX; gx < LEVEL_WIDTH + stepX; gx += stepX) {
+            const drawGx = gx - parallaxShift;
+            if (drawGx + grassW < cameraX - 120 || drawGx > cameraX + canvas.width + 120) continue;
+            ctx.drawImage(sprites.grass_parallax, drawGx, groundY - grassH + 4, grassW, grassH);
+        }
+        ctx.restore();
     }
 
     ctx.restore();
