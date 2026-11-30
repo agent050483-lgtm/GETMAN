@@ -13,6 +13,65 @@ resize();
 // ==========================================
 const SPRITE_PATHS = {
     hero: 'hero_sprite.png',
+    // ОКРЕМІ СПРАЙТИ ГЕРОЯ ПІД КОЖНУ ЕПОХУ (просто закинь відповідний PNG у корінь гри)
+    hero_era0: 'hero_era0.png', // Епоха 1: Козацька доба (якщо немає — бере hero_sprite.png)
+    hero_era1: 'hero_era1.png', // Епоха 2: АТО / Сучасна війна
+    hero_era2: 'hero_era2.png', // Епоха 3: Переможне Майбутнє
+    // Опціональні кадри анімації під кожну епоху (hero_era1_walk_0..5.png, hero_era1_attack_0..5.png, hero_era1_jump_0..5.png)
+    hero_era0_attack_0: 'hero_era0_attack_0.png',
+    hero_era0_attack_1: 'hero_era0_attack_1.png',
+    hero_era0_attack_2: 'hero_era0_attack_2.png',
+    hero_era0_attack_3: 'hero_era0_attack_3.png',
+    hero_era0_attack_4: 'hero_era0_attack_4.png',
+    hero_era0_attack_5: 'hero_era0_attack_5.png',
+    hero_era0_walk_0: 'hero_era0_walk_0.png',
+    hero_era0_walk_1: 'hero_era0_walk_1.png',
+    hero_era0_walk_2: 'hero_era0_walk_2.png',
+    hero_era0_walk_3: 'hero_era0_walk_3.png',
+    hero_era0_walk_4: 'hero_era0_walk_4.png',
+    hero_era0_walk_5: 'hero_era0_walk_5.png',
+    hero_era0_jump_0: 'hero_era0_jump_0.png',
+    hero_era0_jump_1: 'hero_era0_jump_1.png',
+    hero_era0_jump_2: 'hero_era0_jump_2.png',
+    hero_era0_jump_3: 'hero_era0_jump_3.png',
+    hero_era0_jump_4: 'hero_era0_jump_4.png',
+    hero_era0_jump_5: 'hero_era0_jump_5.png',
+    hero_era1_attack_0: 'hero_era1_attack_0.png',
+    hero_era1_attack_1: 'hero_era1_attack_1.png',
+    hero_era1_attack_2: 'hero_era1_attack_2.png',
+    hero_era1_attack_3: 'hero_era1_attack_3.png',
+    hero_era1_attack_4: 'hero_era1_attack_4.png',
+    hero_era1_attack_5: 'hero_era1_attack_5.png',
+    hero_era1_walk_0: 'hero_era1_walk_0.png',
+    hero_era1_walk_1: 'hero_era1_walk_1.png',
+    hero_era1_walk_2: 'hero_era1_walk_2.png',
+    hero_era1_walk_3: 'hero_era1_walk_3.png',
+    hero_era1_walk_4: 'hero_era1_walk_4.png',
+    hero_era1_walk_5: 'hero_era1_walk_5.png',
+    hero_era1_jump_0: 'hero_era1_jump_0.png',
+    hero_era1_jump_1: 'hero_era1_jump_1.png',
+    hero_era1_jump_2: 'hero_era1_jump_2.png',
+    hero_era1_jump_3: 'hero_era1_jump_3.png',
+    hero_era1_jump_4: 'hero_era1_jump_4.png',
+    hero_era1_jump_5: 'hero_era1_jump_5.png',
+    hero_era2_attack_0: 'hero_era2_attack_0.png',
+    hero_era2_attack_1: 'hero_era2_attack_1.png',
+    hero_era2_attack_2: 'hero_era2_attack_2.png',
+    hero_era2_attack_3: 'hero_era2_attack_3.png',
+    hero_era2_attack_4: 'hero_era2_attack_4.png',
+    hero_era2_attack_5: 'hero_era2_attack_5.png',
+    hero_era2_walk_0: 'hero_era2_walk_0.png',
+    hero_era2_walk_1: 'hero_era2_walk_1.png',
+    hero_era2_walk_2: 'hero_era2_walk_2.png',
+    hero_era2_walk_3: 'hero_era2_walk_3.png',
+    hero_era2_walk_4: 'hero_era2_walk_4.png',
+    hero_era2_walk_5: 'hero_era2_walk_5.png',
+    hero_era2_jump_0: 'hero_era2_jump_0.png',
+    hero_era2_jump_1: 'hero_era2_jump_1.png',
+    hero_era2_jump_2: 'hero_era2_jump_2.png',
+    hero_era2_jump_3: 'hero_era2_jump_3.png',
+    hero_era2_jump_4: 'hero_era2_jump_4.png',
+    hero_era2_jump_5: 'hero_era2_jump_5.png',
     hero_attack_0: 'hero_attack_0.png',
     hero_attack_1: 'hero_attack_1.png',
     hero_attack_2: 'hero_attack_2.png',
@@ -31,9 +90,10 @@ const SPRITE_PATHS = {
     hero_jump_3: 'hero_jump_3.png',
     hero_jump_4: 'hero_jump_4.png',
     hero_jump_5: 'hero_jump_5.png',
-    bg_village: 'ukraine_village_bg.jpg',
+    bg_village: 'ukraine_village_bg.jpg', // Запасне фото, якщо відео ще не завантажилось
     bg_bridge: 'crimean_bridge_bg.jpg',
-    bg_sich: 'zaporozhska_sich_bg.jpg',
+    bg_sich: 'zaporozhska_sich_bg.jpg', // Запасне фото, якщо відео Запорозької Січі ще не завантажилось
+    khmelnychchyna_bg: 'khmelnychchyna_bg_6.jpg',
     flying_car: 'flying_car.png',
     future_bg_1: 'future_bg_1.jpg',
     future_bg_2: 'future_bg_2.jpg',
@@ -96,6 +156,66 @@ for (let key in SPRITE_PATHS) {
     sprites[key] = img;
 }
 
+// Зациклене відео заднього фону (ukraine_village_bg.mp4) замість статичного фото
+const bgVillageVideo = document.createElement('video');
+bgVillageVideo.src = 'ukraine_village_bg.mp4';
+bgVillageVideo.loop = true;
+bgVillageVideo.muted = true;
+bgVillageVideo.autoplay = true;
+bgVillageVideo.playsInline = true;
+bgVillageVideo.setAttribute('playsinline', '');
+bgVillageVideo.setAttribute('muted', '');
+bgVillageVideo.preload = 'auto';
+bgVillageVideo.ready = false;
+
+bgVillageVideo.addEventListener('loadeddata', () => {
+    bgVillageVideo.ready = true;
+    bgVillageVideo.play().catch(() => {});
+});
+bgVillageVideo.addEventListener('canplay', () => {
+    bgVillageVideo.ready = true;
+    if (bgVillageVideo.paused) bgVillageVideo.play().catch(() => {});
+});
+// Гарантоване зациклення на випадок, якщо браузер ігнорує loop
+bgVillageVideo.addEventListener('ended', () => {
+    bgVillageVideo.currentTime = 0;
+    bgVillageVideo.play().catch(() => {});
+});
+
+// Зациклене відео заднього фону Запорозької Січі (zaporozhska_sich_bg.mp4)
+const bgSichVideo = document.createElement('video');
+bgSichVideo.src = 'zaporozhska_sich_bg.mp4';
+bgSichVideo.loop = true;
+bgSichVideo.muted = true;
+bgSichVideo.autoplay = true;
+bgSichVideo.playsInline = true;
+bgSichVideo.setAttribute('playsinline', '');
+bgSichVideo.setAttribute('muted', '');
+bgSichVideo.preload = 'auto';
+bgSichVideo.ready = false;
+
+bgSichVideo.addEventListener('loadeddata', () => {
+    bgSichVideo.ready = true;
+    bgSichVideo.play().catch(() => {});
+});
+bgSichVideo.addEventListener('canplay', () => {
+    bgSichVideo.ready = true;
+    if (bgSichVideo.paused) bgSichVideo.play().catch(() => {});
+});
+bgSichVideo.addEventListener('ended', () => {
+    bgSichVideo.currentTime = 0;
+    bgSichVideo.play().catch(() => {});
+});
+
+function ensureBgVideosPlaying() {
+    if (bgVillageVideo && bgVillageVideo.paused && bgVillageVideo.readyState >= 2) {
+        bgVillageVideo.play().catch(() => {});
+    }
+    if (bgSichVideo && bgSichVideo.paused && bgSichVideo.readyState >= 2) {
+        bgSichVideo.play().catch(() => {});
+    }
+}
+
 // ==========================================
 // ЗВУКИ ТА МЕЛОДІЇ ПІД КОЖНУ ЕПОХУ (ВИПРАВЛЕНО ШЛЯХИ + WEB AUDIO FALLBACK)
 // ==========================================
@@ -106,11 +226,17 @@ const SFX_PATHS = {
     crate_break: 'crate_break.wav',
     pickup: 'pickup.wav',
     jump: 'jump.wav',
-    enemy_hit: 'enemy_hit.wav'
+    enemy_hit: 'enemy_hit.wav',
+    defeat: 'defeat.wav',
+    vodka: 'vodka.wav'
+};
+
+const LEVEL_BGM = {
+    0: 'bgm_lvl1_cossack_sich.mp3'
 };
 
 const ERA_BGM = {
-    0: 'bgm_cossack.wav',
+    0: 'bgm_lvl1_cossack_sich.mp3',
     1: 'bgm_modern.wav',
     2: 'bgm_future.wav'
 };
@@ -156,7 +282,7 @@ function playSynthFallback(key) {
         const osc = audioCtx.createOscillator();
         const gain = audioCtx.createGain();
         osc.type = key === 'pistol' ? 'sawtooth' : 'triangle';
-        const freqs = { saber: 420, pistol: 150, knife: 760, crate_break: 190, pickup: 620, jump: 320, enemy_hit: 130 };
+        const freqs = { saber: 420, pistol: 150, knife: 760, crate_break: 190, pickup: 620, jump: 320, enemy_hit: 130, defeat: 165, vodka: 480 };
         osc.frequency.setValueAtTime(freqs[key] || 300, now);
         osc.frequency.exponentialRampToValueAtTime(80, now + 0.16);
         gain.gain.setValueAtTime(0.18, now);
@@ -181,9 +307,9 @@ function playSfx(key) {
     shot.play().catch(() => playSynthFallback(key));
 }
 
-function playEraMusic(eraIdx) {
+function playEraMusic(eraIdx, levelIdx = currentLevelIdx) {
     currentEraForAudio = eraIdx;
-    const src = ERA_BGM[eraIdx] || ERA_BGM[0];
+    const src = (LEVEL_BGM && LEVEL_BGM[levelIdx]) || ERA_BGM[eraIdx] || ERA_BGM[0];
     if (bgmAudio && currentBgmSrc === src) {
         if (!isMuted && bgmAudio.paused) bgmAudio.play().catch(() => {});
         return;
@@ -364,6 +490,7 @@ const LEVELS = [
         sky: ["#ff7e5f", "#feb47b"],
         ground: "#4a5d23",
         sceneType: "cossack_steppe",
+        bgKey: "khmelnychchyna_bg",
         flyingCar: false
     },
     {
@@ -554,9 +681,21 @@ function drawLevelThumbnail(cvs, lvl) {
         tctx.drawImage(sprites.bg_bridge, 0, 0, w, h);
         return;
     }
-    if (lvl.sceneType === 'cossack_sich' && sprites.bg_sich && sprites.bg_sich.loaded) {
-        tctx.drawImage(sprites.bg_sich, 0, 0, w, h);
-        return;
+    if (lvl.sceneType === 'cossack_sich') {
+        if (bgSichVideo && bgSichVideo.ready && bgSichVideo.readyState >= 2) {
+            tctx.drawImage(bgSichVideo, 0, 0, w, h);
+            return;
+        }
+        if (sprites.bg_sich && sprites.bg_sich.loaded) {
+            tctx.drawImage(sprites.bg_sich, 0, 0, w, h);
+            return;
+        }
+    }
+    if (!lvl.bgKey && lvl.sceneType !== 'modern_bridge' && lvl.sceneType !== 'cossack_sich') {
+        if (bgVillageVideo && bgVillageVideo.ready && bgVillageVideo.readyState >= 2) {
+            tctx.drawImage(bgVillageVideo, 0, 0, w, h);
+            return;
+        }
     }
 
     const grad = tctx.createLinearGradient(0, 0, 0, h);
@@ -650,8 +789,8 @@ let cameraY = 0;
 const GRAVITY = 0.65;
 
 // Збільшений розмір світу: довжина 3400px та 4 поверхи вгору!
-const LEVEL_WIDTH = 3400;
-const LEVEL_FINISH_X = 3220;
+const LEVEL_WIDTH = 4100;
+const LEVEL_FINISH_X = 3900;
 
 const BASE_PLAYER_W = 78;
 const BASE_PLAYER_H = 132;
@@ -744,14 +883,14 @@ function onEnemyDefeated(en) {
 }
 
 const COSSACK_PLAT_CATALOG = [
-    { key: 'cossack_plat_wide_1', natW: 1286, natH: 178, walkRatio: 0.607 },
-    { key: 'cossack_plat_wide_2', natW: 1294, natH: 179, walkRatio: 0.380 },
-    { key: 'cossack_plat_wide_3', natW: 1287, natH: 174, walkRatio: 0.511 },
-    { key: 'cossack_plat_wide_4', natW: 1288, natH: 177, walkRatio: 0.407 },
-    { key: 'cossack_plat_isl_1',  natW: 598,  natH: 287, walkRatio: 0.394 },
-    { key: 'cossack_plat_isl_2',  natW: 608,  natH: 332, walkRatio: 0.455 },
-    { key: 'cossack_plat_isl_3',  natW: 640,  natH: 311, walkRatio: 0.453 },
-    { key: 'cossack_plat_isl_4',  natW: 466,  natH: 297, walkRatio: 0.185 }
+    { key: 'cossack_plat_wide_1', natW: 1286, natH: 178, walkRatio: 0.665 },
+    { key: 'cossack_plat_wide_2', natW: 1294, natH: 179, walkRatio: 0.598 },
+    { key: 'cossack_plat_wide_3', natW: 1287, natH: 174, walkRatio: 0.610 },
+    { key: 'cossack_plat_wide_4', natW: 1288, natH: 177, walkRatio: 0.575 },
+    { key: 'cossack_plat_isl_1',  natW: 598,  natH: 287, walkRatio: 0.598 },
+    { key: 'cossack_plat_isl_2',  natW: 608,  natH: 332, walkRatio: 0.500 },
+    { key: 'cossack_plat_isl_3',  natW: 640,  natH: 311, walkRatio: 0.540 },
+    { key: 'cossack_plat_isl_4',  natW: 466,  natH: 297, walkRatio: 0.420 }
 ];
 
 // Рівномірне масштабування платформ (1.35x) для просторіших ярусів
@@ -765,15 +904,19 @@ function buildLevelPlatforms(lvl, groundY) {
             { x: 1520, y: groundY - 165, w: 280, h: 18 },
             { x: 2150, y: groundY - 165, w: 300, h: 18 },
             { x: 2780, y: groundY - 165, w: 320, h: 18 },
+            { x: 3360, y: groundY - 165, w: 310, h: 18 },
             { x: 520,  y: groundY - 330, w: 280, h: 18 },
             { x: 1280, y: groundY - 330, w: 320, h: 18 },
             { x: 1980, y: groundY - 330, w: 290, h: 18 },
             { x: 2620, y: groundY - 330, w: 300, h: 18 },
+            { x: 3220, y: groundY - 330, w: 320, h: 18 },
             { x: 740,  y: groundY - 495, w: 300, h: 18 },
             { x: 1780, y: groundY - 495, w: 340, h: 18 },
             { x: 2420, y: groundY - 495, w: 310, h: 18 },
+            { x: 3040, y: groundY - 495, w: 330, h: 18 },
             { x: 1060, y: groundY - 660, w: 340, h: 18 },
-            { x: 2280, y: groundY - 660, w: 420, h: 18 }
+            { x: 2280, y: groundY - 660, w: 420, h: 18 },
+            { x: 2920, y: groundY - 660, w: 380, h: 18 }
         ];
         return rawPlats.map(p => ({
             x: p.x,
@@ -783,41 +926,46 @@ function buildLevelPlatforms(lvl, groundY) {
         }));
     }
 
+    // Нова перебудова платформ 1-ї епохи (4 поверхи вгору, колайдер точно по стежці)
     const layout = [
-        // 1-й поверх вгору (groundY - 165)
-        { specIdx: 4, x: 330,  surfaceY: groundY - 165, w: 270 },
-        { specIdx: 0, x: 840,  surfaceY: groundY - 165, w: 340 },
-        { specIdx: 5, x: 1510, surfaceY: groundY - 165, w: 290 },
-        { specIdx: 1, x: 2130, surfaceY: groundY - 165, w: 340 },
-        { specIdx: 2, x: 2760, surfaceY: groundY - 165, w: 340 },
+        // 1-й поверх вгору (стежка на groundY - 155)
+        { specIdx: 4, x: 300,  pathY: groundY - 155, w: 280 },
+        { specIdx: 0, x: 820,  pathY: groundY - 155, w: 360 },
+        { specIdx: 5, x: 1490, pathY: groundY - 155, w: 300 },
+        { specIdx: 1, x: 2120, pathY: groundY - 155, w: 360 },
+        { specIdx: 2, x: 2760, pathY: groundY - 155, w: 360 },
+        { specIdx: 3, x: 3360, pathY: groundY - 155, w: 330 },
 
-        // 2-й поверх вгору (groundY - 330)
-        { specIdx: 6, x: 500,  surfaceY: groundY - 330, w: 300 },
-        { specIdx: 1, x: 1250, surfaceY: groundY - 330, w: 350 },
-        { specIdx: 7, x: 1960, surfaceY: groundY - 330, w: 290 },
-        { specIdx: 3, x: 2600, surfaceY: groundY - 330, w: 320 },
+        // 2-й поверх вгору (стежка на groundY - 310)
+        { specIdx: 6, x: 480,  pathY: groundY - 310, w: 310 },
+        { specIdx: 1, x: 1240, pathY: groundY - 310, w: 360 },
+        { specIdx: 7, x: 1950, pathY: groundY - 310, w: 300 },
+        { specIdx: 3, x: 2590, pathY: groundY - 310, w: 340 },
+        { specIdx: 0, x: 3200, pathY: groundY - 310, w: 350 },
 
-        // 3-й поверх вгору (groundY - 495)
-        { specIdx: 2, x: 720,  surfaceY: groundY - 495, w: 330 },
-        { specIdx: 0, x: 1750, surfaceY: groundY - 495, w: 360 },
-        { specIdx: 5, x: 2410, surfaceY: groundY - 495, w: 320 },
+        // 3-й поверх вгору (стежка на groundY - 465)
+        { specIdx: 2, x: 700,  pathY: groundY - 465, w: 350 },
+        { specIdx: 0, x: 1740, pathY: groundY - 465, w: 380 },
+        { specIdx: 5, x: 2400, pathY: groundY - 465, w: 330 },
+        { specIdx: 2, x: 3020, pathY: groundY - 465, w: 360 },
 
-        // 4-й поверх вгору (groundY - 660)
-        { specIdx: 3, x: 1040, surfaceY: groundY - 660, w: 360 },
-        { specIdx: 0, x: 2260, surfaceY: groundY - 660, w: 430 }
+        // 4-й поверх вгору (стежка на groundY - 620)
+        { specIdx: 3, x: 1020, pathY: groundY - 620, w: 380 },
+        { specIdx: 0, x: 2240, pathY: groundY - 620, w: 440 },
+        { specIdx: 1, x: 2900, pathY: groundY - 620, w: 400 }
     ];
 
     return layout.map(item => {
         const sp = COSSACK_PLAT_CATALOG[item.specIdx];
         const scaledW = Math.round(item.w * PLATFORM_SCALE);
         const drawH = Math.round(scaledW * (sp.natH / sp.natW));
-        const walkOffset = drawH * sp.walkRatio;
-        const drawTop = item.surfaceY - walkOffset;
+        const walkOffset = Math.round(drawH * sp.walkRatio);
+        const drawTop = item.pathY - walkOffset;
         return {
             x: item.x,
-            y: item.surfaceY,
+            y: item.pathY,
             w: scaledW,
-            h: Math.round(18 * PLATFORM_SCALE),
+            h: Math.round(16 * PLATFORM_SCALE),
             cossackSpriteKey: sp.key,
             drawTop: drawTop,
             drawH: drawH
@@ -828,18 +976,22 @@ function buildLevelPlatforms(lvl, groundY) {
 function buildSixEnemiesForLevel(lvl, groundY, levelPlatforms) {
     const pool = ERA_ENEMY_TYPES[lvl.era] || ERA_ENEMY_TYPES[0];
     const placements = [
-        { platIdx: null, x: 560,  range: 190 }, // Земля (groundY)
+        { platIdx: null, x: 560,  range: 200 }, // Земля (groundY)
         { platIdx: 1,    x: 920,  range: 180 }, // Платформа 1-го поверху
-        { platIdx: 6,    x: 1340, range: 190 }, // Платформа 2-го поверху
-        { platIdx: 10,   x: 1840, range: 200 }, // Платформа 3-го поверху
-        { platIdx: 13,   x: 2360, range: 210 }, // Платформа 4-го поверху
-        { platIdx: 4,    x: 2840, range: 180 }  // Платформа перед фінішем
+        { platIdx: null, x: 1480, range: 220 }, // Земля (центр)
+        { platIdx: 7,    x: 1340, range: 190 }, // Платформа 2-го поверху
+        { platIdx: 12,   x: 1840, range: 200 }, // Платформа 3-го поверху
+        { platIdx: null, x: 2350, range: 230 }, // Земля (далі)
+        { platIdx: 16,   x: 2360, range: 210 }, // Платформа 4-го поверху
+        { platIdx: 4,    x: 2840, range: 180 }, // Платформа 1-го поверху
+        { platIdx: 14,   x: 3120, range: 190 }, // Платформа 3-го поверху
+        { platIdx: null, x: 3520, range: 220 }  // Земля перед фінішем
     ];
 
     return placements.map((pl, i) => {
         const template = pool[i % pool.length];
-        const ew = template.flying ? 86 : 82;
-        const eh = template.flying ? 74 : 130;
+        const ew = Math.round((template.flying ? 86 : 82) * 1.5);
+        const eh = Math.round((template.flying ? 74 : 130) * 1.5);
 
         let minBoundX = 200;
         let maxBoundX = LEVEL_WIDTH - 240;
@@ -883,7 +1035,8 @@ function buildSixEnemiesForLevel(lvl, groundY, levelPlatforms) {
             weapon: template.weapon,
             lore: template.lore,
             flying: template.flying,
-            defeated: false
+            defeated: false,
+            animPhase: i * 1.15
         };
     });
 }
@@ -904,7 +1057,7 @@ function initLevel(levelIdx) {
         vx: 0,
         vy: 0,
         speed: lvl.flyingCar ? 6.6 : 5.8,
-        jumpForce: -15.2,
+        jumpForce: -16.2,
         jumpsLeft: 2,
         facing: 1,
         hp: 4,
@@ -927,18 +1080,27 @@ function initLevel(levelIdx) {
 
     platforms = buildLevelPlatforms(lvl, groundY);
 
-    ladders = lvl.flyingCar ? [] : [
+    ladders = lvl.flyingCar ? [] : (lvl.era === 0 ? [
+        { x: 540,  y: groundY - 310, w: 40, h: 310 },
+        { x: 1560, y: groundY - 310, w: 40, h: 155 },
+        { x: 2040, y: groundY - 465, w: 40, h: 310 },
+        { x: 2860, y: groundY - 310, w: 40, h: 310 }
+    ] : [
         { x: 560,  y: groundY - 330, w: 40, h: 330 },
         { x: 1560, y: groundY - 330, w: 40, h: 165 },
         { x: 2040, y: groundY - 495, w: 40, h: 330 },
         { x: 2860, y: groundY - 330, w: 40, h: 330 }
-    ];
+    ]);
 
-    ropes = lvl.flyingCar ? [] : [
+    ropes = lvl.flyingCar ? [] : (lvl.era === 0 ? [
+        { x: 930,  y: groundY - 465, h: 310 },
+        { x: 1220, y: groundY - 620, h: 310 },
+        { x: 2480, y: groundY - 620, h: 310 }
+    ] : [
         { x: 940,  y: groundY - 495, h: 330 },
         { x: 1220, y: groundY - 660, h: 330 },
         { x: 2480, y: groundY - 660, h: 330 }
-    ];
+    ]);
 
     crates = lvl.flyingCar ? [] : [
         { x: 270,  y: groundY - 58,  w: 58, h: 58, hits: 0, maxHits: 2, reward: 'pistol', broken: false, vx: 0, vy: 0, hitCooldown: 0 },
@@ -962,7 +1124,9 @@ function initLevel(levelIdx) {
         { x: 1860, y: groundY - 540, type: 'knife',  vx: 0, vy: 0, collected: false },
         { x: 2540, y: groundY - 705, type: 'heart',  vx: 0, vy: 0, collected: false },
         // Пляшка горілки (1 шт. на рівень — при взятті на 10с інвертує кнопки вліво/вправо і вгору/вниз)
-        { x: 1440, y: groundY - 380, type: 'vodka',  vx: 0, vy: 0, collected: false }
+        { x: 1440, y: groundY - 380, type: 'vodka',  vx: 0, vy: 0, collected: false },
+        // 1 АЛМАЗ НА РІВЕНЬ — запускає тематичну міні-ігру рівня
+        { x: lvl.flyingCar ? 1950 : 1720, y: lvl.flyingCar ? groundY - 260 : groundY - 520, type: 'diamond', vx: 0, vy: 0, collected: false }
     ];
 
     document.getElementById('jump-label').innerText = lvl.flyingCar ? "Вгору" : "Стрибок";
@@ -974,6 +1138,7 @@ function initLevel(levelIdx) {
 
 function startLevel(levelIdx) {
     ensureAudioUnlocked();
+    ensureBgVideosPlaying();
     toggleFullscreen();
     document.getElementById('main-menu').classList.add('hidden');
     document.getElementById('hud').classList.remove('hidden');
@@ -983,8 +1148,9 @@ function startLevel(levelIdx) {
 
 function closeHistory() {
     ensureAudioUnlocked();
+    ensureBgVideosPlaying();
     document.getElementById('history-modal').classList.add('hidden');
-    playEraMusic(LEVELS[currentLevelIdx].era);
+    playEraMusic(LEVELS[currentLevelIdx].era, currentLevelIdx);
     gameRunning = true;
     requestAnimationFrame(gameLoop);
 }
@@ -1300,7 +1466,7 @@ function update() {
         if (item.collected) continue;
         item.x += item.vx || 0;
         item.vx = (item.vx || 0) * 0.92;
-        if (!player.flyingCar && item.type !== 'vodka') {
+        if (!player.flyingCar && item.type !== 'vodka' && item.type !== 'diamond') {
             item.vy = (item.vy || 0) + 0.35;
             item.y += item.vy;
             if (item.y + 34 >= groundY) {
@@ -1327,9 +1493,15 @@ function update() {
             if (item.type === 'knife') player.knives += 3;
             if (item.type === 'pistol') player.pistolAmmo += 4;
             if (item.type === 'vodka') {
-                // 10 секунд (600 кадрів) інвертованого керування!
+                // Звук випитої горілки + 10 секунд (600 кадрів) інвертованого керування!
+                playSfx('vodka');
                 player.drunkTimer = 600;
                 spawnParticles(item.x + 15, item.y + 15, "#00e5ff", 22);
+            } else if (item.type === 'diamond') {
+                spawnParticles(item.x + 16, item.y + 16, "#00e5ff", 28);
+                updateHUD();
+                startMiniGameForLevel(currentLevelIdx);
+                return;
             } else {
                 spawnParticles(item.x, item.y, "#ffd700", 12);
             }
@@ -1372,6 +1544,7 @@ function update() {
     const nowSec = performance.now() * 0.003;
     for (let en of enemies) {
         if (en.defeated || en.hp <= 0) continue;
+        en.animPhase = (en.animPhase || 0) + 0.14;
         en.x += en.vx;
         if (en.x > en.startX + en.range) {
             en.x = en.startX + en.range;
@@ -1381,7 +1554,7 @@ function update() {
             en.vx = Math.abs(en.vx);
         }
         if (en.flying) {
-            en.y = en.baseY + Math.sin(nowSec * 1.4 + en.startX) * 14;
+            en.y = en.baseY + Math.sin(nowSec * 2.1 + en.startX) * 18;
         } else {
             let floorY = groundY;
             for (let plat of platforms) {
@@ -1437,11 +1610,14 @@ function update() {
 function endLevel(victory) {
     gameRunning = false;
     stopBgm();
+    if (!victory) {
+        playSfx('defeat');
+    }
     const lvl = LEVELS[currentLevelIdx];
-    document.getElementById('end-title').innerText = victory ? "🏆 Рівень пройдено! Слава Україні!" : "💀 Спробуй ще раз!";
+    document.getElementById('end-title').innerText = victory ? "🏆 Рівень пройдено! Слава Україні!" : "💀 Тебе перемогли! Спробуй ще раз!";
     document.getElementById('end-text').innerText = victory
         ? `Ви успішно пройшли "${lvl.name}"! Шаблі про волю — рабів до раю не пускають!`
-        : `На рівні "${lvl.name}" вас зупинили. Спробуйте ще раз!`;
+        : `Тебе перемогли на рівні "${lvl.name}". Спробуйте ще раз!`;
     document.getElementById('next-level-btn').classList.toggle('hidden', !victory);
     document.getElementById('end-modal').classList.remove('hidden');
 }
@@ -1500,18 +1676,30 @@ function drawBackground() {
         ctx.drawImage(sprites.bg_bridge, bgW - scrollOffset, 0, bgW, bgH);
         ctx.fillStyle = "rgba(10, 15, 25, 0.22)";
         ctx.fillRect(0, 0, canvas.width, canvas.height);
-    } else if (lvl.sceneType === 'cossack_sich' && sprites.bg_sich && sprites.bg_sich.loaded) {
+    } else if (lvl.sceneType === 'cossack_sich' && ((bgSichVideo && bgSichVideo.ready && bgSichVideo.readyState >= 2) || (sprites.bg_sich && sprites.bg_sich.loaded))) {
         const bgW = canvas.width;
         const bgH = canvas.height;
         const scrollOffset = ((cameraX * 0.25) % bgW + bgW) % bgW;
-        ctx.drawImage(sprites.bg_sich, -scrollOffset, 0, bgW, bgH);
-        ctx.drawImage(sprites.bg_sich, bgW - scrollOffset, 0, bgW, bgH);
-    } else if (sprites.bg_village && sprites.bg_village.loaded) {
+        if (bgSichVideo && bgSichVideo.ready && bgSichVideo.readyState >= 2) {
+            ensureBgVideosPlaying();
+            ctx.drawImage(bgSichVideo, -scrollOffset, 0, bgW, bgH);
+            ctx.drawImage(bgSichVideo, bgW - scrollOffset, 0, bgW, bgH);
+        } else {
+            ctx.drawImage(sprites.bg_sich, -scrollOffset, 0, bgW, bgH);
+            ctx.drawImage(sprites.bg_sich, bgW - scrollOffset, 0, bgW, bgH);
+        }
+    } else if ((bgVillageVideo && bgVillageVideo.ready && bgVillageVideo.readyState >= 2) || (sprites.bg_village && sprites.bg_village.loaded)) {
         const bgW = canvas.width;
         const bgH = canvas.height;
         const scrollOffset = ((cameraX * 0.25) % bgW + bgW) % bgW;
-        ctx.drawImage(sprites.bg_village, -scrollOffset, 0, bgW, bgH);
-        ctx.drawImage(sprites.bg_village, bgW - scrollOffset, 0, bgW, bgH);
+        if (bgVillageVideo && bgVillageVideo.ready && bgVillageVideo.readyState >= 2) {
+            ensureBgVideosPlaying();
+            ctx.drawImage(bgVillageVideo, -scrollOffset, 0, bgW, bgH);
+            ctx.drawImage(bgVillageVideo, bgW - scrollOffset, 0, bgW, bgH);
+        } else {
+            ctx.drawImage(sprites.bg_village, -scrollOffset, 0, bgW, bgH);
+            ctx.drawImage(sprites.bg_village, bgW - scrollOffset, 0, bgW, bgH);
+        }
     } else {
         const skyGrad = ctx.createLinearGradient(0, 0, 0, canvas.height);
         skyGrad.addColorStop(0, lvl.sky[0]);
@@ -1735,6 +1923,26 @@ function drawWaistHighWheatField(ctx, startX, endX, groundY, heroH, nowSec) {
             ctx.font = "bold 12px Oswald, Arial";
             ctx.fillStyle = "#ffeb3b";
             ctx.fillText("Горілка", item.x - 4, item.y - 10);
+        } else if (item.type === 'diamond') {
+            const pulse = Math.sin(performance.now() * 0.006) * 4;
+            ctx.save();
+            ctx.translate(item.x + 18, item.y + 18 + pulse * 0.5);
+            ctx.fillStyle = "#00e5ff";
+            ctx.strokeStyle = "#ffffff";
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(0, -18);
+            ctx.lineTo(16, -4);
+            ctx.lineTo(0, 18);
+            ctx.lineTo(-16, -4);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+            ctx.font = "bold 12px Oswald, Arial";
+            ctx.textAlign = "center";
+            ctx.fillStyle = "#ffd700";
+            ctx.fillText("💎 МІНІ-ГРА", 0, -24);
+            ctx.restore();
         } else if (sprites[sprKey] && sprites[sprKey].loaded) {
             ctx.drawImage(sprites[sprKey], item.x, item.y, 34, 34);
         } else {
@@ -1752,19 +1960,24 @@ function drawWaistHighWheatField(ctx, startX, endX, groundY, heroH, nowSec) {
             enemySprite = sprites[en.fallbackKey];
         }
 
+        const phase = en.animPhase || 0;
+        const bobY = en.flying ? Math.sin(phase * 1.2) * 5 : Math.abs(Math.sin(phase)) * -6;
+        const tilt = en.flying ? Math.sin(phase * 0.9) * 0.12 : Math.sin(phase) * 0.06;
+        const scaleX = 1 + Math.sin(phase * 2) * 0.035;
+        const scaleY = 1 - Math.sin(phase * 2) * 0.035;
+
         if (enemySprite && enemySprite.loaded) {
             ctx.save();
-            if (en.vx < 0) {
-                ctx.translate(en.x + en.w, en.y);
-                ctx.scale(-1, 1);
-                ctx.drawImage(enemySprite, 0, 0, en.w, en.h);
-            } else {
-                ctx.drawImage(enemySprite, en.x, en.y, en.w, en.h);
-            }
+            const cx = en.x + en.w / 2;
+            const cy = en.y + en.h + bobY;
+            ctx.translate(cx, cy);
+            ctx.rotate(tilt);
+            ctx.scale((en.vx < 0 ? -1 : 1) * scaleX, scaleY);
+            ctx.drawImage(enemySprite, -en.w / 2, -en.h, en.w, en.h);
             ctx.restore();
         } else {
             ctx.fillStyle = en.era === 1 ? "#3e4e2c" : (en.era === 2 ? "#263238" : "#8b0000");
-            ctx.fillRect(en.x, en.y, en.w, en.h);
+            ctx.fillRect(en.x, en.y + bobY, en.w, en.h);
         }
 
         // Підпис типу ворога над головою
@@ -1830,11 +2043,16 @@ function drawWaistHighWheatField(ctx, startX, endX, groundY, heroH, nowSec) {
 
         ctx.restore();
     } else {
-        let activeSprite = sprites.hero;
+        const heroEraIdx = (LEVELS[currentLevelIdx] && typeof LEVELS[currentLevelIdx].era === 'number') ? LEVELS[currentLevelIdx].era : 0;
+        const eraBaseSpr = sprites[`hero_era${heroEraIdx}`];
+        const hasCustomEraSprite = !!(eraBaseSpr && eraBaseSpr.loaded);
+        let activeSprite = hasCustomEraSprite ? eraBaseSpr : sprites.hero;
+
         if (player.attackTimer > 0) {
             const elapsed = player.attackDuration - player.attackTimer;
             const frameIdx = Math.min(5, Math.floor((elapsed / player.attackDuration) * 6));
-            const atkSpr = sprites[`hero_attack_${frameIdx}`];
+            const eraAtkSpr = sprites[`hero_era${heroEraIdx}_attack_${frameIdx}`];
+            const atkSpr = (eraAtkSpr && eraAtkSpr.loaded) ? eraAtkSpr : (!hasCustomEraSprite ? sprites[`hero_attack_${frameIdx}`] : null);
             if (atkSpr && atkSpr.loaded) {
                 activeSprite = atkSpr;
             }
@@ -1846,13 +2064,15 @@ function drawWaistHighWheatField(ctx, startX, endX, groundY, heroH, nowSec) {
             else if (player.vy <= 8) jumpIdx = 3;
             else if (player.vy <= 13) jumpIdx = 4;
             else jumpIdx = 5;
-            const jmpSpr = sprites[`hero_jump_${jumpIdx}`];
+            const eraJmpSpr = sprites[`hero_era${heroEraIdx}_jump_${jumpIdx}`];
+            const jmpSpr = (eraJmpSpr && eraJmpSpr.loaded) ? eraJmpSpr : (!hasCustomEraSprite ? sprites[`hero_jump_${jumpIdx}`] : null);
             if (jmpSpr && jmpSpr.loaded) {
                 activeSprite = jmpSpr;
             }
         } else if (Math.abs(player.vx) > 0.35 && !player.onClimbable) {
             const walkIdx = Math.floor(player.walkAnimTimer / 6) % 6;
-            const wlkSpr = sprites[`hero_walk_${walkIdx}`];
+            const eraWlkSpr = sprites[`hero_era${heroEraIdx}_walk_${walkIdx}`];
+            const wlkSpr = (eraWlkSpr && eraWlkSpr.loaded) ? eraWlkSpr : (!hasCustomEraSprite ? sprites[`hero_walk_${walkIdx}`] : null);
             if (wlkSpr && wlkSpr.loaded) {
                 activeSprite = wlkSpr;
             }
@@ -1970,3 +2190,618 @@ function toggleFullscreen() {
 }
 
 renderLevelsGrid();
+
+
+// ================= 12 МІНІ-ІГОР (ПО 1 АЛМАЗУ НА РІВЕНЬ) =================
+let miniGameState = null;
+let miniGameRaf = null;
+const mgInput = { left: false, right: false, up: false, down: false, action: false };
+
+const MINI_GAME_META = [
+    // 1 епоха (0..3)
+    { id: 0, title: "💎 Рівень 1: Ловець січових припасів", hint: "◀/▶ або A/D — рух кошика. Лови порох/зброю (+5), уникай бомб (-10)!" },
+    { id: 1, title: "💎 Рівень 2: Похід Маріо-козака", hint: "◀/▶ — рух, ▲ / Пробіл — стрибок через перешкоди та збір монет!" },
+    { id: 2, title: "💎 Рівень 3: Прорив крізь стрій", hint: "◀/▶/▼ або A/D/S — рух вліво, вправо та вниз крізь перешкоди!" },
+    { id: 3, title: "💎 Рівень 4: Козацький тетріс", hint: "◀/▶ — зсув фігури, ▲ / Дія — поворот, ▼ — прискорення падіння!" },
+    // 2 епоха (4..7)
+    { id: 4, title: "💎 Рівень 5: Перископ — Крейсер «Москва»", hint: "◀/▶/▲/▼ або миша — приціл у перископі. Пробіл / Клік / Дія — залп!" },
+    { id: 5, title: "💎 Рівень 6: Контра 8-біт", hint: "◀/▶/▲/▼ — рух бійця, Пробіл / Клік / Дія — 8-бітний постріл!" },
+    { id: 6, title: "💎 Рівень 7: Снайперський рубіж", hint: "Наводь приціл (◀/▶/▲/▼ або миша) та тисни Пробіл / Клік / Дія!" },
+    { id: 7, title: "💎 Рівень 8: Арканоїд Перемоги", hint: "◀/▶ або миша — рух платформи, відбивай снаряд по блоках мосту!" },
+    // 3 епоха (8..11)
+    { id: 8, title: "💎 Рівень 9: Крейзі Таксі Майбутнього", hint: "◀/▶/▲/▼ — кермуй таксі між смугами, забирай пасажирів і об'їжджай авто!" },
+    { id: 9, title: "💎 Рівень 10: Біткоїн-автомати", hint: "Тисни Пробіл / Клік / «Дія», щоб крутити барабани та вибивати ₿ / 🔱!" },
+    { id: 10, title: "💎 Рівень 11: Ранер на літаючому авто", hint: "▲/▼ або W/S — висота польоту, облітай перешкоди на швидкості!" },
+    { id: 11, title: "💎 Рівень 12: Пошук артефактів майбутнього", hint: "Клікай або підводь курсор/рух до схованих предметів на сцені!" }
+];
+
+function startMiniGameForLevel(lvlIdx) {
+    gameRunning = false;
+    keys.left = keys.right = keys.up = keys.down = false;
+    mgInput.left = mgInput.right = mgInput.up = mgInput.down = mgInput.action = false;
+
+    const modal = document.getElementById('minigame-modal');
+    const titleEl = document.getElementById('minigame-title');
+    const hintEl = document.getElementById('minigame-hint');
+    const cvs = document.getElementById('minigameCanvas');
+    const meta = MINI_GAME_META[lvlIdx] || MINI_GAME_META[0];
+
+    titleEl.innerText = meta.title;
+    hintEl.innerText = meta.hint;
+    modal.classList.remove('hidden');
+
+    // Initialize per-game state
+    const cols = 8, rows = 12;
+    const tetrominoes = [
+        [[1,1,1,1]],
+        [[1,1],[1,1]],
+        [[0,1,0],[1,1,1]],
+        [[1,0,0],[1,1,1]]
+    ];
+    const grid = Array.from({ length: rows }, () => Array(cols).fill(0));
+    const blocks = [];
+    for (let r = 0; r < 3; r++) {
+        for (let c = 0; c < 8; c++) {
+            blocks.push({ x: 50 + c * 82, y: 36 + r * 30, w: 72, h: 20, alive: true });
+        }
+    }
+
+    miniGameState = {
+        lvlIdx,
+        score: 0,
+        timeLeft: 20,
+        lastTs: performance.now(),
+        actionCooldown: 0,
+        // 1: Wolf-style catcher
+        catcherX: cvs.width / 2,
+        falling: [],
+        spawnTimer: 0,
+        // 2: Mario platformer mini
+        mX: 80, mY: cvs.height - 64, mVy: 0, mOnGround: true, mCoins: [], mObstacles: [],
+        // 3: Down/Left/Right runner
+        dX: cvs.width / 2, dY: 60, dObstacles: [],
+        // 4: Tetris
+        grid, cols, rows, cell: 24,
+        piece: tetrominoes[0], px: 2, py: 0, dropTimer: 0,
+        // 5 & 7: Periscope / Sniper
+        aimX: cvs.width * 0.55, aimY: cvs.height * 0.45,
+        shipX: cvs.width * 0.65, shipDir: 1,
+        targets: [
+            { x: 180, y: 120, r: 22, hit: false },
+            { x: 390, y: 165, r: 22, hit: false },
+            { x: 570, y: 110, r: 22, hit: false }
+        ],
+        // 6: Contra 8-bit
+        cX: 90, cY: cvs.height - 64, cVy: 0, cBullets: [], cEnemies: [],
+        // 8: Crazy Taxi
+        tX: cvs.width / 2, tY: cvs.height - 64, traffic: [], fareActive: true, fareX: 580, fareY: 90,
+        // 9: Bitcoin slots
+        reels: ['₿', '🔱', '⚡'], spinning: false, spinFrames: 0,
+        // 10: Flying car runner
+        fY: cvs.height / 2, fObstacles: [],
+        // 11: Hidden object finder
+        hiddenObjs: [
+            { x: 115, y: 95, icon: '🔱', found: false },
+            { x: 320, y: 245, icon: '₿', found: false },
+            { x: 525, y: 120, icon: '🚀', found: false },
+            { x: 645, y: 285, icon: '💎', found: false }
+        ]
+    };
+
+    if (miniGameRaf) cancelAnimationFrame(miniGameRaf);
+    miniGameRaf = requestAnimationFrame(stepMiniGame);
+}
+
+function triggerMiniAction() {
+    if (!miniGameState) return;
+    const st = miniGameState;
+    if (st.actionCooldown > 0) return;
+    st.actionCooldown = 10;
+
+    if (st.lvlIdx === 1 && st.mOnGround) {
+        st.mVy = -11.5;
+        st.mOnGround = false;
+        playSfx('jump');
+    } else if (st.lvlIdx === 3) {
+        // Rotate piece
+        const rotated = st.piece[0].map((_, idx) => st.piece.map(row => row[idx]).reverse());
+        st.piece = rotated;
+    } else if (st.lvlIdx === 4) {
+        // Periscope torpedo shot on cruiser Moskva
+        playSfx('pistol');
+        const distShip = Math.hypot(st.aimX - st.shipX, st.aimY - 190);
+        if (distShip < 95) {
+            st.score += 25;
+            st.shipX = 140 + Math.random() * 480;
+            playSfx('enemy_hit');
+        }
+    } else if (st.lvlIdx === 5) {
+        playSfx('pistol');
+        st.cBullets.push({ x: st.cX + 24, y: st.cY - 14, vx: 9 });
+    } else if (st.lvlIdx === 6) {
+        playSfx('pistol');
+        for (const tg of st.targets) {
+            if (!tg.hit && Math.hypot(st.aimX - tg.x, st.aimY - tg.y) <= tg.r + 14) {
+                tg.hit = true;
+                st.score += 20;
+                playSfx('enemy_hit');
+            }
+        }
+    } else if (st.lvlIdx === 9) {
+        if (!st.spinning) {
+            st.spinning = true;
+            st.spinFrames = 24;
+            playSfx('pickup');
+        }
+    }
+}
+
+function stepMiniGame(ts) {
+    if (!miniGameState) return;
+    const st = miniGameState;
+    const dt = Math.min(0.05, (ts - st.lastTs) / 1000);
+    st.lastTs = ts;
+    st.timeLeft -= dt;
+    if (st.actionCooldown > 0) st.actionCooldown--;
+
+    const cvs = document.getElementById('minigameCanvas');
+    const ctx = cvs.getContext('2d');
+    const W = cvs.width, H = cvs.height;
+
+    const L = keys.left || mgInput.left;
+    const R = keys.right || mgInput.right;
+    const U = keys.up || mgInput.up;
+    const D = keys.down || mgInput.down;
+    if (mgInput.action) triggerMiniAction();
+
+    ctx.clearRect(0, 0, W, H);
+    ctx.fillStyle = '#0f172a';
+    ctx.fillRect(0, 0, W, H);
+
+    if (st.lvlIdx === 0) {
+        // 1 епоха 1: Ловець припасів (як вовк ловить яйця — козацька тема)
+        ctx.fillStyle = '#1e3a20';
+        ctx.fillRect(0, H - 36, W, 36);
+        if (L) st.catcherX -= 7;
+        if (R) st.catcherX += 7;
+        st.catcherX = Math.max(45, Math.min(W - 45, st.catcherX));
+
+        st.spawnTimer++;
+        if (st.spawnTimer % 36 === 0) {
+            const isBomb = Math.random() < 0.28;
+            st.falling.push({ x: 60 + Math.random() * (W - 120), y: 24, vy: 3.2 + Math.random() * 1.8, bomb: isBomb });
+        }
+        for (let i = st.falling.length - 1; i >= 0; i--) {
+            const f = st.falling[i];
+            f.y += f.vy;
+            ctx.font = '26px Arial';
+            ctx.fillText(f.bomb ? '💣' : '⚔️', f.x - 13, f.y);
+            if (Math.abs(f.x - st.catcherX) < 42 && Math.abs(f.y - (H - 54)) < 24) {
+                st.score += f.bomb ? -10 : 10;
+                playSfx(f.bomb ? 'enemy_hit' : 'pickup');
+                st.falling.splice(i, 1);
+            } else if (f.y > H) {
+                st.falling.splice(i, 1);
+            }
+        }
+        ctx.fillStyle = '#ffd700';
+        ctx.fillRect(st.catcherX - 42, H - 56, 84, 16);
+    } else if (st.lvlIdx === 1) {
+        // 1 епоха 2: Похід Маріо-козака
+        ctx.fillStyle = '#2e5927';
+        ctx.fillRect(0, H - 36, W, 36);
+        if (L) st.mX -= 5.5;
+        if (R) st.mX += 5.5;
+        if (U) triggerMiniAction();
+        st.mX = Math.max(20, Math.min(W - 40, st.mX));
+        st.mVy += 0.55;
+        st.mY += st.mVy;
+        if (st.mY >= H - 64) { st.mY = H - 64; st.mVy = 0; st.mOnGround = true; }
+
+        if (st.spawnTimer % 70 === 0) {
+            st.mObstacles.push({ x: W, y: H - 62, w: 28, h: 26 });
+            st.mCoins.push({ x: W + 90, y: H - 125, taken: false });
+        }
+        st.spawnTimer++;
+        for (const c of st.mCoins) {
+            c.x -= 4;
+            if (!c.taken) {
+                ctx.font = '22px Arial';
+                ctx.fillText('🪙', c.x, c.y);
+                if (Math.hypot(st.mX - c.x, st.mY - c.y) < 34) { c.taken = true; st.score += 10; playSfx('pickup'); }
+            }
+        }
+        for (const ob of st.mObstacles) {
+            ob.x -= 4.5;
+            ctx.fillStyle = '#c62828';
+            ctx.fillRect(ob.x, ob.y, ob.w, ob.h);
+            if (rectIntersect(st.mX - 14, st.mY - 24, 28, 36, ob.x, ob.y, ob.w, ob.h)) {
+                st.score = Math.max(0, st.score - 5);
+                ob.x = -50;
+                playSfx('enemy_hit');
+            }
+        }
+        ctx.font = '32px Arial';
+        ctx.fillText('🥷', st.mX - 16, st.mY + 6);
+    } else if (st.lvlIdx === 2) {
+        // 1 епоха 3: Рух вліво, вправо та вниз крізь стрій
+        if (L) st.dX -= 5.5;
+        if (R) st.dX += 5.5;
+        if (D) st.dY += 5.5;
+        if (U) st.dY -= 3.5;
+        st.dX = Math.max(24, Math.min(W - 24, st.dX));
+        st.dY = Math.max(36, Math.min(H - 24, st.dY));
+        st.spawnTimer++;
+        if (st.spawnTimer % 32 === 0) {
+            st.dObstacles.push({ x: 30 + Math.random() * (W - 60), y: 20, r: 16 });
+        }
+        for (let i = st.dObstacles.length - 1; i >= 0; i--) {
+            const o = st.dObstacles[i];
+            o.y += 4.2;
+            ctx.fillStyle = '#ff7043';
+            ctx.beginPath();
+            ctx.arc(o.x, o.y, o.r, 0, Math.PI * 2);
+            ctx.fill();
+            if (Math.hypot(st.dX - o.x, st.dY - o.y) < o.r + 16) {
+                st.score = Math.max(0, st.score - 10);
+                st.dObstacles.splice(i, 1);
+                playSfx('enemy_hit');
+            } else if (o.y > H) {
+                st.score += 5;
+                st.dObstacles.splice(i, 1);
+            }
+        }
+        ctx.font = '30px Arial';
+        ctx.fillText('⚔️', st.dX - 15, st.dY + 10);
+    } else if (st.lvlIdx === 3) {
+        // 1 епоха 4: Козацький тетріс
+        const ox = Math.floor((W - st.cols * st.cell) / 2);
+        const oy = 32;
+        ctx.strokeStyle = '#ffd700';
+        ctx.strokeRect(ox, oy, st.cols * st.cell, st.rows * st.cell);
+        if (L && st.px > 0) st.px--;
+        if (R && st.px + st.piece[0].length < st.cols) st.px++;
+        st.dropTimer += D ? 4 : 1;
+        if (st.dropTimer >= 22) {
+            st.dropTimer = 0;
+            st.py++;
+            if (st.py + st.piece.length >= st.rows) {
+                for (let r = 0; r < st.piece.length; r++) {
+                    for (let c = 0; c < st.piece[r].length; c++) {
+                        if (st.piece[r][c]) st.grid[st.py + r][st.px + c] = 1;
+                    }
+                }
+                st.score += 15;
+                playSfx('pickup');
+                st.py = 0;
+                st.px = 2;
+                st.piece = tetrominoes[Math.floor(Math.random() * tetrominoes.length)];
+            }
+        }
+        for (let r = 0; r < st.rows; r++) {
+            for (let c = 0; c < st.cols; c++) {
+                if (st.grid[r][c]) {
+                    ctx.fillStyle = '#d4af37';
+                    ctx.fillRect(ox + c * st.cell + 1, oy + r * st.cell + 1, st.cell - 2, st.cell - 2);
+                }
+            }
+        }
+        ctx.fillStyle = '#00e5ff';
+        for (let r = 0; r < st.piece.length; r++) {
+            for (let c = 0; c < st.piece[r].length; c++) {
+                if (st.piece[r][c]) {
+                    ctx.fillRect(ox + (st.px + c) * st.cell + 1, oy + (st.py + r) * st.cell + 1, st.cell - 2, st.cell - 2);
+                }
+            }
+        }
+    } else if (st.lvlIdx === 4) {
+        // 2 епоха 1: Морський бій через перископ по крейсеру «Москва»
+        ctx.fillStyle = '#0a2e52';
+        ctx.fillRect(0, H * 0.48, W, H * 0.52);
+        st.shipX += st.shipDir * 2.4;
+        if (st.shipX < 140 || st.shipX > W - 140) st.shipDir *= -1;
+        // Крейсер «Москва»
+        ctx.fillStyle = '#546e7a';
+        ctx.fillRect(st.shipX - 75, H * 0.44, 150, 26);
+        ctx.fillStyle = '#37474f';
+        ctx.fillRect(st.shipX - 30, H * 0.36, 60, 22);
+        ctx.fillStyle = '#ffeb3b';
+        ctx.font = 'bold 14px Oswald, Arial';
+        ctx.fillText('КРЕЙСЕР «МОСКВА»', st.shipX - 56, H * 0.33);
+
+        if (L) st.aimX -= 6;
+        if (R) st.aimX += 6;
+        if (U) st.aimY -= 6;
+        if (D) st.aimY += 6;
+        st.aimX = Math.max(30, Math.min(W - 30, st.aimX));
+        st.aimY = Math.max(30, Math.min(H - 30, st.aimY));
+
+        // Приціл перископа
+        ctx.strokeStyle = '#00e5ff';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(st.aimX, st.aimY, 26, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(st.aimX - 34, st.aimY); ctx.lineTo(st.aimX + 34, st.aimY);
+        ctx.moveTo(st.aimX, st.aimY - 34); ctx.lineTo(st.aimX, st.aimY + 34);
+        ctx.stroke();
+    } else if (st.lvlIdx === 5) {
+        // 2 епоха 2: Контра 8-біт
+        ctx.fillStyle = '#263238';
+        ctx.fillRect(0, H - 36, W, 36);
+        if (L) st.cX -= 5.5;
+        if (R) st.cX += 5.5;
+        if (U && st.cY >= H - 64) st.cVy = -11;
+        st.cX = Math.max(20, Math.min(W - 30, st.cX));
+        st.cVy += 0.55;
+        st.cY += st.cVy;
+        if (st.cY > H - 64) { st.cY = H - 64; st.cVy = 0; }
+
+        st.spawnTimer++;
+        if (st.spawnTimer % 45 === 0) {
+            st.cEnemies.push({ x: W, y: H - 64 });
+        }
+        ctx.fillStyle = '#ffeb3b';
+        for (let i = st.cBullets.length - 1; i >= 0; i--) {
+            const b = st.cBullets[i];
+            b.x += b.vx;
+            ctx.fillRect(b.x, b.y, 12, 5);
+            if (b.x > W) st.cBullets.splice(i, 1);
+        }
+        for (let i = st.cEnemies.length - 1; i >= 0; i--) {
+            const e = st.cEnemies[i];
+            e.x -= 3.6;
+            ctx.fillStyle = '#ef5350';
+            ctx.fillRect(e.x, e.y, 26, 28);
+            for (let j = st.cBullets.length - 1; j >= 0; j--) {
+                if (rectIntersect(st.cBullets[j].x, st.cBullets[j].y, 12, 5, e.x, e.y, 26, 28)) {
+                    st.cBullets.splice(j, 1);
+                    st.cEnemies.splice(i, 1);
+                    st.score += 10;
+                    playSfx('enemy_hit');
+                    break;
+                }
+            }
+        }
+        ctx.fillStyle = '#00e676';
+        ctx.fillRect(st.cX - 13, st.cY, 26, 28);
+    } else if (st.lvlIdx === 6) {
+        // 2 епоха 3: Снайпер
+        if (L) st.aimX -= 6;
+        if (R) st.aimX += 6;
+        if (U) st.aimY -= 6;
+        if (D) st.aimY += 6;
+        st.aimX = Math.max(25, Math.min(W - 25, st.aimX));
+        st.aimY = Math.max(25, Math.min(H - 25, st.aimY));
+
+        for (const tg of st.targets) {
+            if (!tg.hit) {
+                tg.x += Math.sin(ts * 0.003 + tg.y) * 1.8;
+                ctx.fillStyle = '#ff5252';
+                ctx.beginPath();
+                ctx.arc(tg.x, tg.y, tg.r, 0, Math.PI * 2);
+                ctx.fill();
+            }
+        }
+        if (st.targets.every(t => t.hit)) {
+            st.targets.forEach(t => { t.hit = false; t.x = 120 + Math.random() * (W - 240); });
+        }
+        ctx.strokeStyle = '#ffd700';
+        ctx.beginPath();
+        ctx.arc(st.aimX, st.aimY, 20, 0, Math.PI * 2);
+        ctx.stroke();
+    } else if (st.lvlIdx === 7) {
+        // 2 епоха 4: Арканоїд
+        if (L) st.catcherX -= 7.5;
+        if (R) st.catcherX += 7.5;
+        st.catcherX = Math.max(50, Math.min(W - 50, st.catcherX));
+        if (!st.ball) {
+            st.ball = { x: W / 2, y: H - 90, vx: 4.5, vy: -4.5 };
+        }
+        const bl = st.ball;
+        bl.x += bl.vx;
+        bl.y += bl.vy;
+        if (bl.x < 10 || bl.x > W - 10) bl.vx *= -1;
+        if (bl.y < 10) bl.vy *= -1;
+        if (bl.y > H) { bl.x = st.catcherX; bl.y = H - 80; bl.vy = -4.5; }
+        if (bl.y >= H - 56 && bl.y <= H - 40 && Math.abs(bl.x - st.catcherX) < 52) {
+            bl.vy = -Math.abs(bl.vy);
+            playSfx('jump');
+        }
+        for (const blk of blocks) {
+            if (blk.alive && rectIntersect(bl.x - 8, bl.y - 8, 16, 16, blk.x, blk.y, blk.w, blk.h)) {
+                blk.alive = false;
+                bl.vy *= -1;
+                st.score += 10;
+                playSfx('crate_break');
+            }
+            if (blk.alive) {
+                ctx.fillStyle = '#0288d1';
+                ctx.fillRect(blk.x, blk.y, blk.w, blk.h);
+            }
+        }
+        ctx.fillStyle = '#ffd700';
+        ctx.fillRect(st.catcherX - 50, H - 50, 100, 14);
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath();
+        ctx.arc(bl.x, bl.y, 8, 0, Math.PI * 2);
+        ctx.fill();
+    } else if (st.lvlIdx === 8) {
+        // 3 епоха 1: Крейзі Таксі Майбутнього
+        if (L) st.tX -= 6;
+        if (R) st.tX += 6;
+        if (U) st.tY -= 5;
+        if (D) st.tY += 5;
+        st.tX = Math.max(30, Math.min(W - 30, st.tX));
+        st.tY = Math.max(40, Math.min(H - 30, st.tY));
+        ctx.font = '26px Arial';
+        ctx.fillText('🙋', st.fareX, st.fareY);
+        if (Math.hypot(st.tX - st.fareX, st.tY - st.fareY) < 36) {
+            st.score += 20;
+            st.fareX = 80 + Math.random() * (W - 160);
+            st.fareY = 60 + Math.random() * (H - 120);
+            playSfx('pickup');
+        }
+        ctx.font = '30px Arial';
+        ctx.fillText('🚕', st.tX - 15, st.tY + 10);
+    } else if (st.lvlIdx === 9) {
+        // 3 епоха 2: Ігрові автомати на біткоїн
+        const syms = ['₿', '🔱', '⚡', '💎'];
+        if (st.spinning) {
+            st.spinFrames--;
+            st.reels = [
+                syms[Math.floor(Math.random() * syms.length)],
+                syms[Math.floor(Math.random() * syms.length)],
+                syms[Math.floor(Math.random() * syms.length)]
+            ];
+            if (st.spinFrames <= 0) {
+                st.spinning = false;
+                if (st.reels[0] === st.reels[1] || st.reels[1] === st.reels[2]) {
+                    st.score += 25;
+                    playSfx('pickup');
+                } else {
+                    st.score += 5;
+                }
+            }
+        }
+        ctx.fillStyle = '#1e293b';
+        ctx.fillRect(W / 2 - 170, H / 2 - 55, 340, 110);
+        ctx.strokeStyle = '#ffd700';
+        ctx.lineWidth = 3;
+        ctx.strokeRect(W / 2 - 170, H / 2 - 55, 340, 110);
+        ctx.font = 'bold 46px Arial';
+        ctx.textAlign = 'center';
+        ctx.fillStyle = '#ffd700';
+        ctx.fillText(st.reels.join('  |  '), W / 2, H / 2 + 16);
+        ctx.textAlign = 'left';
+    } else if (st.lvlIdx === 10) {
+        // 3 епоха 3: Ранер на літаючому авто
+        if (U) st.fY -= 5.5;
+        if (D) st.fY += 5.5;
+        st.fY = Math.max(35, Math.min(H - 35, st.fY));
+        st.spawnTimer++;
+        if (st.spawnTimer % 42 === 0) {
+            st.fObstacles.push({ x: W, y: 40 + Math.random() * (H - 80), w: 30, h: 30 });
+        }
+        for (let i = st.fObstacles.length - 1; i >= 0; i--) {
+            const ob = st.fObstacles[i];
+            ob.x -= 6;
+            ctx.fillStyle = '#ff5252';
+            ctx.fillRect(ob.x, ob.y, ob.w, ob.h);
+            if (rectIntersect(110, st.fY - 14, 38, 24, ob.x, ob.y, ob.w, ob.h)) {
+                st.score = Math.max(0, st.score - 10);
+                st.fObstacles.splice(i, 1);
+                playSfx('enemy_hit');
+            } else if (ob.x < -40) {
+                st.score += 10;
+                st.fObstacles.splice(i, 1);
+            }
+        }
+        ctx.font = '32px Arial';
+        ctx.fillText('🛸', 105, st.fY + 10);
+    } else if (st.lvlIdx === 11) {
+        // 3 епоха 4: Іскалка предметів
+        for (const ho of st.hiddenObjs) {
+            if (!ho.found) {
+                ctx.font = '26px Arial';
+                ctx.fillText(ho.icon, ho.x, ho.y);
+            }
+        }
+        if (st.hiddenObjs.every(o => o.found)) {
+            st.hiddenObjs.forEach(o => { o.found = false; o.x = 70 + Math.random() * (W - 140); o.y = 60 + Math.random() * (H - 120); });
+        }
+    }
+
+    const statsEl = document.getElementById('minigame-hud-stats');
+    if (statsEl) statsEl.innerText = `Очки: ${st.score} | Час: ${Math.max(0, Math.ceil(st.timeLeft))}с`;
+
+    if (st.timeLeft <= 0) {
+        finishMiniGame(true);
+        return;
+    }
+    miniGameRaf = requestAnimationFrame(stepMiniGame);
+}
+
+function finishMiniGame(claimReward) {
+    if (miniGameRaf) {
+        cancelAnimationFrame(miniGameRaf);
+        miniGameRaf = null;
+    }
+    const modal = document.getElementById('minigame-modal');
+    if (modal) modal.classList.add('hidden');
+
+    if (claimReward && miniGameState) {
+        player.hp = Math.min(player.maxHp, player.hp + 1);
+        player.knives += 3;
+        player.pistolAmmo += 3;
+        playSfx('pickup');
+        updateHUD();
+    }
+    miniGameState = null;
+    gameRunning = true;
+    requestAnimationFrame(gameLoop);
+}
+
+(function bindMiniGameControls() {
+    const cvs = document.getElementById('minigameCanvas');
+    if (cvs) {
+        cvs.addEventListener('pointermove', (e) => {
+            if (!miniGameState) return;
+            const rect = cvs.getBoundingClientRect();
+            const mx = ((e.clientX - rect.left) / rect.width) * cvs.width;
+            const my = ((e.clientY - rect.top) / rect.height) * cvs.height;
+            miniGameState.aimX = mx;
+            miniGameState.aimY = my;
+            if (miniGameState.lvlIdx === 7) miniGameState.catcherX = mx;
+            if (miniGameState.lvlIdx === 11) {
+                for (const ho of miniGameState.hiddenObjs) {
+                    if (!ho.found && Math.hypot(mx - (ho.x + 12), my - (ho.y - 10)) < 28) {
+                        ho.found = true;
+                        miniGameState.score += 15;
+                        playSfx('pickup');
+                    }
+                }
+            }
+        });
+        cvs.addEventListener('pointerdown', (e) => {
+            if (!miniGameState) return;
+            const rect = cvs.getBoundingClientRect();
+            const mx = ((e.clientX - rect.left) / rect.width) * cvs.width;
+            const my = ((e.clientY - rect.top) / rect.height) * cvs.height;
+            miniGameState.aimX = mx;
+            miniGameState.aimY = my;
+            if (miniGameState.lvlIdx === 11) {
+                for (const ho of miniGameState.hiddenObjs) {
+                    if (!ho.found && Math.hypot(mx - (ho.x + 12), my - (ho.y - 10)) < 32) {
+                        ho.found = true;
+                        miniGameState.score += 15;
+                        playSfx('pickup');
+                    }
+                }
+            }
+            triggerMiniAction();
+        });
+    }
+
+    const bindMgBtn = (id, prop) => {
+        const btn = document.getElementById(id);
+        if (!btn) return;
+        btn.addEventListener('pointerdown', (e) => { e.preventDefault(); mgInput[prop] = true; if (prop === 'action') triggerMiniAction(); });
+        btn.addEventListener('pointerup', (e) => { e.preventDefault(); mgInput[prop] = false; });
+        btn.addEventListener('pointerleave', () => { mgInput[prop] = false; });
+    };
+    bindMgBtn('mg-btn-left', 'left');
+    bindMgBtn('mg-btn-right', 'right');
+    bindMgBtn('mg-btn-up', 'up');
+    bindMgBtn('mg-btn-down', 'down');
+    bindMgBtn('mg-btn-action', 'action');
+
+    window.addEventListener('keydown', (e) => {
+        if (!miniGameState) return;
+        if (e.code === 'Space' || e.code === 'Enter' || e.code === 'KeyJ') {
+            e.preventDefault();
+            triggerMiniAction();
+        }
+    });
+})();

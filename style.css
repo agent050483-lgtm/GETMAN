@@ -44,6 +44,26 @@ html, body {
     box-shadow: 0 0 30px rgba(255, 215, 0, 0.35);
 }
 
+.rotate-top-title {
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: #ffffff;
+    background: rgba(0, 87, 183, 0.85);
+    border: 2px solid #ffd700;
+    border-radius: 10px;
+    padding: 6px 14px;
+    margin-bottom: 14px;
+    text-shadow: 1px 1px 0 #000;
+}
+
+.rotate-credits {
+    margin-top: 16px;
+    font-size: 1.2rem;
+    font-weight: 700;
+    color: #ffd700;
+    text-shadow: 1px 1px 0 #000;
+}
+
 .rotate-icon {
     font-size: 4.2rem;
     margin-bottom: 12px;
@@ -167,8 +187,8 @@ html, body {
 }
 
 #enemy-lore-img {
-    width: 92px;
-    height: 124px;
+    width: 146px;
+    height: 196px;
     object-fit: contain;
     flex-shrink: 0;
     background: rgba(43, 24, 10, 0.08);
@@ -236,7 +256,7 @@ html, body {
     padding: 7px 10px;
     font-size: 0.96rem;
     font-weight: 700;
-    background: rgba(92, 51, 23, 0.88);
+    background: rgba(92, 51, 23, 0.52);
     border-color: #5c3317;
 }
 
@@ -333,7 +353,7 @@ html, body {
 }
 
 button {
-    background: linear-gradient(to bottom, #8b1e1e, #5a0f0f);
+    background: linear-gradient(to bottom, rgba(139, 30, 30, 0.55), rgba(90, 15, 15, 0.55));
     color: #f4e4bc;
     border: 2px solid #d4af37;
     padding: 7px 14px;
@@ -341,7 +361,7 @@ button {
     font-size: 0.96rem;
     border-radius: 7px;
     cursor: pointer;
-    box-shadow: 0 3px 5px rgba(0,0,0,0.4);
+    box-shadow: 0 3px 5px rgba(0,0,0,0.3);
 }
 
 button:active {
@@ -409,52 +429,52 @@ button:active {
 }
 
 .dpad button {
-    width: 68px;
-    height: 68px;
-    font-size: 1.65rem;
+    width: 80px;
+    height: 80px;
+    font-size: 1.9rem;
     border-radius: 50%;
-    background: rgba(43, 24, 10, 0.88);
+    background: rgba(43, 24, 10, 0.48);
     border-width: 3px;
 }
 
 .ladder-btns button {
-    width: 62px;
-    height: 43px;
+    width: 72px;
+    height: 50px;
     border-radius: 10px;
-    font-size: 1.05rem;
+    font-size: 1.2rem;
     padding: 2px;
     border-width: 2.5px;
 }
 
 .act-btn {
-    width: 68px;
-    height: 68px;
+    width: 80px;
+    height: 80px;
     border-radius: 50%;
     display: flex;
     flex-direction: column;
     justify-content: center;
     align-items: center;
-    font-size: 1.2rem;
-    background: rgba(139, 30, 30, 0.92);
+    font-size: 1.35rem;
+    background: rgba(139, 30, 30, 0.52);
     border-width: 2.5px;
 }
 
 .act-btn small {
-    font-size: 0.75rem;
+    font-size: 0.84rem;
     font-weight: 700;
 }
 
 .main-act {
-    width: 78px;
-    height: 78px;
+    width: 92px;
+    height: 92px;
     border-color: #ffd700;
     border-width: 3px;
 }
 
 .jump-act {
-    width: 74px;
-    height: 74px;
-    background: rgba(34, 85, 34, 0.92);
+    width: 86px;
+    height: 86px;
+    background: rgba(34, 85, 34, 0.52);
     border-width: 3px;
 }
 
@@ -485,8 +505,79 @@ button:active {
 }
 
 .btn-sprite {
-    width: 32px;
-    height: 32px;
+    width: 38px;
+    height: 38px;
     object-fit: contain;
     pointer-events: none;
+}
+
+
+/* МІНІ-ІГРИ ЗА АЛМАЗ (HETMAN 1.6 MINI) */
+.minigame-parchment {
+    max-width: 820px;
+    width: 96%;
+    padding: 14px 18px;
+}
+
+.minigame-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.minigame-top h2 {
+    margin: 0;
+    font-size: 1.35rem;
+}
+
+.minigame-stats {
+    background: #2b180a;
+    color: #ffd700;
+    border: 2px solid #ffd700;
+    border-radius: 8px;
+    padding: 4px 12px;
+    font-weight: 700;
+    font-size: 1rem;
+}
+
+.minigame-hint {
+    margin: 6px 0 8px;
+    font-size: 0.96rem;
+    font-weight: 700;
+}
+
+#minigameCanvas {
+    width: 100%;
+    max-height: 52vh;
+    background: #121826;
+    border: 3px solid #ffd700;
+    border-radius: 10px;
+    display: block;
+    touch-action: none;
+}
+
+.minigame-controls-row {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 8px;
+    margin-top: 8px;
+    flex-wrap: wrap;
+}
+
+.minigame-controls-row button {
+    min-width: 54px;
+    height: 44px;
+    padding: 0 12px;
+    font-size: 1.1rem;
+    border-radius: 8px;
+}
+
+.minigame-controls-row .mg-act-btn {
+    background: #8b1e1e;
+    color: #fff;
+    border-color: #ffd700;
+    padding: 0 16px;
 }
