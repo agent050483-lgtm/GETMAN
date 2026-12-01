@@ -938,108 +938,165 @@ const COSSACK_PLAT_CATALOG = [
 // Рівномірне масштабування платформ (1.35x) для просторіших ярусів
 const PLATFORM_SCALE = 2.70;
 
-function buildLevelPlatforms(lvl, groundY) {
-    if (lvl.era !== 0) {
-        const rawPlats = [
-            { x: 420,  y: groundY - 175, w: 260, h: 18 },
-            { x: 1420, y: groundY - 175, w: 300, h: 18 },
-            { x: 2560, y: groundY - 175, w: 280, h: 18 },
-            { x: 3680, y: groundY - 175, w: 300, h: 18 },
-            { x: 4840, y: groundY - 175, w: 320, h: 18 },
-            { x: 6040, y: groundY - 175, w: 310, h: 18 },
-            { x: 780,  y: groundY - 355, w: 280, h: 18 },
-            { x: 2120, y: groundY - 355, w: 320, h: 18 },
-            { x: 3360, y: groundY - 355, w: 290, h: 18 },
-            { x: 4540, y: groundY - 355, w: 300, h: 18 },
-            { x: 5740, y: groundY - 355, w: 320, h: 18 },
-            { x: 1180, y: groundY - 535, w: 300, h: 18 },
-            { x: 2980, y: groundY - 535, w: 340, h: 18 },
-            { x: 4180, y: groundY - 535, w: 310, h: 18 },
-            { x: 5420, y: groundY - 535, w: 330, h: 18 },
-            { x: 1760, y: groundY - 715, w: 340, h: 18 },
-            { x: 3880, y: groundY - 715, w: 420, h: 18 },
-            { x: 5220, y: groundY - 715, w: 380, h: 18 }
-        ];
-        return rawPlats.map(p => ({
-            x: p.x,
-            y: p.y,
-            w: Math.round(p.w * PLATFORM_SCALE),
-            h: Math.round(p.h * PLATFORM_SCALE)
-        }));
-    }
+function randInt(min, max) {
+    return Math.floor(Math.random() * (max - min + 1)) + min;
+}
 
-    // На 1-му рівні залишаємо ТІЛЬКИ нижній ярус платформ зі стежкою (збільшені пропорційно в 2 рази з проміжками між ними)
+function randFloat(min, max) {
+    return min + Math.random() * (max - min);
+}
+
+function buildLevelPlatforms(lvl, groundY) {
+    const generated = [];
+    let cursorX = 320;
+    const maxRight = LEVEL_WIDTH - 480;
+
     if (lvl.era === 0 && currentLevelIdx === 0) {
-        const lvl1Layout = [
-            { specIdx: 4, x: 320,  pathY: groundY - 155, w: 300 },
-            { specIdx: 0, x: 1320, pathY: groundY - 165, w: 420 },
-            { specIdx: 5, x: 2660, pathY: groundY - 155, w: 320 },
-            { specIdx: 1, x: 3740, pathY: groundY - 168, w: 430 },
-            { specIdx: 6, x: 5100, pathY: groundY - 155, w: 310 },
-            { specIdx: 2, x: 6140, pathY: groundY - 165, w: 430 }
-        ];
-        return lvl1Layout.map(item => {
-            const sp = COSSACK_PLAT_CATALOG[item.specIdx];
-            const scaledW = Math.round(item.w * PLATFORM_SCALE);
+        // Кожного разу випадкові платформи вздовж 1-го рівня зі збільшеним розміром (x2) та проміжками для падіння між ними
+        while (cursorX < maxRight) {
+            const specIdx = randInt(0, COSSACK_PLAT_CATALOG.length - 1);
+            const sp = COSSACK_PLAT_CATALOG[specIdx];
+            const baseW = randInt(260, 380);
+            const scaledW = Math.round(baseW * PLATFORM_SCALE);
             const drawH = Math.round(scaledW * (sp.natH / sp.natW));
             const walkOffset = Math.round(drawH * sp.walkRatio);
-            return {
-                x: item.x,
-                y: item.pathY,
+            const pathY = groundY - randInt(145, 195);
+
+            generated.push({
+                x: cursorX,
+                y: pathY,
                 w: scaledW,
                 h: 28,
                 cossackSpriteKey: sp.key,
-                drawTop: item.pathY - walkOffset,
+                drawTop: pathY - walkOffset,
                 drawH: drawH
-            };
+            });
+
+            // Гарантований проміжок між платформами, щоб герой міг впасти вниз або перестрибнути
+            const gap = randInt(320, 560);
+            cursorX += scaledW + gap;
+        }
+        return generated;
+    }
+
+    if (lvl.era === 0) {
+        // Багатоярусні випадкові платформи 1-ї епохи на 3 висотах (нижній, середній, верхній яруси)
+        const tiers = [
+            { minDrop: 155, maxDrop: 195, count: 6, minW: 260, maxW: 360, gapMin: 360, gapMax: 580 },
+            { minDrop: 385, maxDrop: 445, count: 5, minW: 260, maxW: 350, gapMin: 440, gapMax: 680 },
+            { minDrop: 585, maxDrop: 660, count: 4, minW: 270, maxW: 360, gapMin: 520, gapMax: 780 }
+        ];
+        for (const t of tiers) {
+            let tx = randInt(340, 540);
+            for (let i = 0; i < t.count && tx < maxRight; i++) {
+                const sp = COSSACK_PLAT_CATALOG[randInt(0, COSSACK_PLAT_CATALOG.length - 1)];
+                const scaledW = Math.round(randInt(t.minW, t.maxW) * PLATFORM_SCALE);
+                const drawH = Math.round(scaledW * (sp.natH / sp.natW));
+                const walkOffset = Math.round(drawH * sp.walkRatio);
+                const pathY = groundY - randInt(t.minDrop, t.maxDrop);
+
+                generated.push({
+                    x: tx,
+                    y: pathY,
+                    w: scaledW,
+                    h: 28,
+                    cossackSpriteKey: sp.key,
+                    drawTop: pathY - walkOffset,
+                    drawH: drawH
+                });
+                tx += scaledW + randInt(t.gapMin, t.gapMax);
+            }
+        }
+        return generated;
+    }
+
+    // Випадкові платформи для 2-ї та 3-ї епох (збільшені пропорційно у 2 рази з проміжками)
+    const eraTiers = [
+        { minDrop: 160, maxDrop: 205, count: 6, minW: 240, maxW: 340, gapMin: 380, gapMax: 620 },
+        { minDrop: 340, maxDrop: 395, count: 5, minW: 250, maxW: 350, gapMin: 460, gapMax: 700 },
+        { minDrop: 520, maxDrop: 590, count: 4, minW: 260, maxW: 360, gapMin: 540, gapMax: 780 }
+    ];
+    for (const t of eraTiers) {
+        let tx = randInt(360, 560);
+        for (let i = 0; i < t.count && tx < maxRight; i++) {
+            const scaledW = Math.round(randInt(t.minW, t.maxW) * PLATFORM_SCALE);
+            const scaledH = Math.round(18 * PLATFORM_SCALE);
+            const py = groundY - randInt(t.minDrop, t.maxDrop);
+            generated.push({
+                x: tx,
+                y: py,
+                w: scaledW,
+                h: scaledH
+            });
+            tx += scaledW + randInt(t.gapMin, t.gapMax);
+        }
+    }
+    return generated;
+}
+
+function buildSixEnemiesForLevel(lvl, groundY, levelPlatforms) {
+    const pool = ERA_ENEMY_TYPES[lvl.era] || ERA_ENEMY_TYPES[0];
+    const spawned = [];
+    const totalCount = randInt(6, 9);
+
+    for (let i = 0; i < totalCount; i++) {
+        const template = pool[randInt(0, pool.length - 1)];
+        const ew = Math.round((template.flying ? 86 : 82) * 1.2);
+        const eh = Math.round((template.flying ? 74 : 130) * 1.2);
+
+        const usePlatform = (levelPlatforms && levelPlatforms.length > 0) && (i % 2 === 1 || levelPlatforms.length > 0) && (Math.random() < 0.72);
+        let minBoundX = 320;
+        let maxBoundX = LEVEL_WIDTH - 420;
+        let supportY = groundY;
+        let platIdx = null;
+
+        if (usePlatform) {
+            platIdx = randInt(0, levelPlatforms.length - 1);
+            const p = levelPlatforms[platIdx];
+            supportY = p.y;
+            minBoundX = p.x + 18;
+            maxBoundX = Math.max(minBoundX + 60, p.x + p.w - ew - 18);
+        } else {
+            const segW = Math.floor((LEVEL_WIDTH - 800) / totalCount);
+            const segStart = 360 + i * segW;
+            minBoundX = segStart;
+            maxBoundX = Math.min(LEVEL_WIDTH - 420, segStart + randInt(240, 440));
+        }
+
+        const span = Math.max(40, maxBoundX - minBoundX);
+        const startX0 = randInt(minBoundX, Math.max(minBoundX, maxBoundX - 24));
+        const footY = template.flying ? (supportY - randInt(28, 65)) : supportY;
+        const topY = footY - eh;
+        const dir = Math.random() < 0.5 ? -1 : 1;
+        const speedMag = randFloat(1.3, 2.7);
+
+        spawned.push({
+            x: startX0,
+            y: topY,
+            baseY: topY,
+            w: ew,
+            h: eh,
+            vx: dir * speedMag,
+            vy: 0,
+            startX: minBoundX,
+            range: span,
+            supportY: supportY,
+            platIdx: platIdx,
+            hp: template.hp,
+            era: lvl.era,
+            spriteKey: template.spriteKey,
+            fallbackKey: template.fallbackKey,
+            label: template.label,
+            country: template.country,
+            weapon: template.weapon,
+            lore: template.lore,
+            flying: template.flying,
+            defeated: false,
+            animPhase: randFloat(0, 6.28)
         });
     }
 
-    // Платформи 1-ї епохи, збільшені пропорційно в 2 рази з чіткими проміжками між ними
-    const layout = [
-        // 1-й поверх вгору
-        { specIdx: 4, x: 380,  pathY: groundY - 165, w: 280 },
-        { specIdx: 0, x: 1360, pathY: groundY - 165, w: 360 },
-        { specIdx: 5, x: 2620, pathY: groundY - 165, w: 300 },
-        { specIdx: 1, x: 3720, pathY: groundY - 165, w: 360 },
-        { specIdx: 2, x: 4960, pathY: groundY - 165, w: 360 },
-        { specIdx: 3, x: 6180, pathY: groundY - 165, w: 330 },
-
-        // 2-й поверх вгору
-        { specIdx: 6, x: 740,  pathY: groundY - 415, w: 310 },
-        { specIdx: 1, x: 2040, pathY: groundY - 415, w: 360 },
-        { specIdx: 7, x: 3340, pathY: groundY - 415, w: 300 },
-        { specIdx: 3, x: 4520, pathY: groundY - 415, w: 340 },
-        { specIdx: 0, x: 5740, pathY: groundY - 415, w: 350 },
-
-        // 3-й поверх вгору
-        { specIdx: 2, x: 1120, pathY: groundY - 605, w: 350 },
-        { specIdx: 0, x: 2840, pathY: groundY - 605, w: 380 },
-        { specIdx: 5, x: 4160, pathY: groundY - 605, w: 330 },
-        { specIdx: 2, x: 5420, pathY: groundY - 605, w: 360 },
-
-        // 4-й поверх вгору
-        { specIdx: 3, x: 1680, pathY: groundY - 860, w: 380 },
-        { specIdx: 0, x: 3780, pathY: groundY - 860, w: 440 },
-        { specIdx: 1, x: 5220, pathY: groundY - 860, w: 400 }
-    ];
-
-    return layout.map(item => {
-        const sp = COSSACK_PLAT_CATALOG[item.specIdx];
-        const scaledW = Math.round(item.w * PLATFORM_SCALE);
-        const drawH = Math.round(scaledW * (sp.natH / sp.natW));
-        const walkOffset = Math.round(drawH * sp.walkRatio);
-        const drawTop = item.pathY - walkOffset;
-        return {
-            x: item.x,
-            y: item.pathY,
-            w: scaledW,
-            h: Math.round(16 * PLATFORM_SCALE),
-            cossackSpriteKey: sp.key,
-            drawTop: drawTop,
-            drawH: drawH
-        };
-    });
+    return spawned;
 }
 
 function buildSixEnemiesForLevel(lvl, groundY, levelPlatforms) {
@@ -1187,48 +1244,86 @@ function initLevel(levelIdx) {
         { x: 2480, y: groundY - 660, h: 330 }
     ]);
 
-    crates = lvl.flyingCar ? [] : (isLvl1OnlyBottom ? [
-        { x: 220,  y: groundY - 58, w: 58, h: 58, hits: 0, maxHits: 2, reward: 'pistol', broken: false, vx: 0, vy: 0, hitCooldown: 0 },
-        { x: platforms[1].x + 90, y: platforms[1].y - 58, w: 58, h: 58, hits: 0, maxHits: 2, reward: 'heart',  broken: false, vx: 0, vy: 0, hitCooldown: 0 },
-        { x: platforms[3].x + 110, y: platforms[3].y - 58, w: 58, h: 58, hits: 0, maxHits: 2, reward: 'pistol', broken: false, vx: 0, vy: 0, hitCooldown: 0 }
-    ] : [
-        { x: 270,  y: groundY - 58,  w: 58, h: 58, hits: 0, maxHits: 2, reward: 'pistol', broken: false, vx: 0, vy: 0, hitCooldown: 0 },
-        { x: 1380, y: (lvl.era === 0 ? groundY - 453 : groundY - 388), w: 58, h: 58, hits: 0, maxHits: 2, reward: 'heart',  broken: false, vx: 0, vy: 0, hitCooldown: 0 },
-        { x: 2360, y: (lvl.era === 0 ? groundY - 878 : groundY - 718), w: 58, h: 58, hits: 0, maxHits: 2, reward: 'pistol', broken: false, vx: 0, vy: 0, hitCooldown: 0 }
-    ]);
+        const safePlats = (platforms && platforms.length > 0) ? platforms : [];
+    const pickRandPlat = () => safePlats.length > 0 ? safePlats[randInt(0, safePlats.length - 1)] : null;
 
-    barrels = lvl.flyingCar ? [] : [
-        { x: 460,  y: groundY - 52, w: 52, h: 52, vx: 0, vy: 0, angle: 0, minX: 460,  maxX: 460,  chopped: false, hitCooldown: 0 },
-        { x: 1340, y: groundY - 52, w: 52, h: 52, vx: 0, vy: 0, angle: 0, minX: 1340, maxX: 1340, chopped: false, hitCooldown: 0 },
-        { x: 2320, y: groundY - 52, w: 52, h: 52, vx: 0, vy: 0, angle: 0, minX: 2320, maxX: 2320, chopped: false, hitCooldown: 0 }
-    ];
+    const crateCount = lvl.flyingCar ? 0 : randInt(3, 5);
+    crates = [];
+    const crateRewards = ['pistol', 'heart', 'knife'];
+    for (let c = 0; c < crateCount; c++) {
+        const rp = pickRandPlat();
+        const cx = rp ? randInt(rp.x + 24, Math.max(rp.x + 30, rp.x + rp.w - 84)) : randInt(350, LEVEL_WIDTH - 650);
+        const cy = rp ? (rp.y - 58) : (groundY - 58);
+        crates.push({
+            x: cx,
+            y: cy,
+            w: 58,
+            h: 58,
+            hits: 0,
+            maxHits: 2,
+            reward: crateRewards[c % crateRewards.length],
+            broken: false,
+            vx: 0,
+            vy: 0,
+            hitCooldown: 0
+        });
+    }
+
+    const barrelCount = lvl.flyingCar ? 0 : randInt(3, 5);
+    barrels = [];
+    for (let b = 0; b < barrelCount; b++) {
+        const useP = safePlats.length > 0 && Math.random() < 0.5;
+        const rp = useP ? pickRandPlat() : null;
+        const bx = rp ? randInt(rp.x + 20, Math.max(rp.x + 25, rp.x + rp.w - 76)) : randInt(420, LEVEL_WIDTH - 650);
+        const by = rp ? (rp.y - 52) : (groundY - 52);
+        barrels.push({
+            x: bx,
+            y: by,
+            w: 52,
+            h: 52,
+            vx: 0,
+            vy: 0,
+            angle: 0,
+            minX: bx,
+            maxX: bx,
+            chopped: false,
+            hitCooldown: 0
+        });
+    }
 
     enemies = buildSixEnemiesForLevel(lvl, groundY, platforms);
 
-    // Бонуси + 1 ПЛЯШКА ГОРІЛКИ НА КОЖНОМУ РІВНІ (на 1-му рівні прив'язані до стежок нижніх платформ)
-    items = isLvl1OnlyBottom ? [
-        { x: platforms[0].x + Math.round(platforms[0].w * 0.45), y: platforms[0].y - 58, type: 'knife',   vx: 0, vy: 0, collected: false },
-        { x: platforms[1].x + Math.round(platforms[1].w * 0.65), y: platforms[1].y - 58, type: 'pistol',  vx: 0, vy: 0, collected: false },
-        { x: platforms[2].x + Math.round(platforms[2].w * 0.48), y: platforms[2].y - 58, type: 'heart',   vx: 0, vy: 0, collected: false },
-        { x: platforms[4].x + Math.round(platforms[4].w * 0.45), y: platforms[4].y - 58, type: 'knife',   vx: 0, vy: 0, collected: false },
-        { x: platforms[5].x + Math.round(platforms[5].w * 0.62), y: platforms[5].y - 58, type: 'heart',   vx: 0, vy: 0, collected: false },
-        // Пляшка горілки висить прямо над стежкою 4-ї платформи
-        { x: platforms[3].x + Math.round(platforms[3].w * 0.50), y: platforms[3].y - 74, type: 'vodka',   vx: 0, vy: 0, collected: false },
-        // Портал міні-гри стоїть на стежці платформи
-        { x: platforms[2].x + Math.round(platforms[2].w * 0.48), y: platforms[2].y - 84, type: 'diamond', vx: 0, vy: 0, collected: false }
-    ] : [
-        { x: 430,  y: groundY - 210, type: 'knife',  vx: 0, vy: 0, collected: false },
-        { x: 820,  y: groundY - 540, type: 'pistol', vx: 0, vy: 0, collected: false },
-        { x: 1180, y: groundY - 705, type: 'heart',  vx: 0, vy: 0, collected: false },
-        { x: 1860, y: groundY - 540, type: 'knife',  vx: 0, vy: 0, collected: false },
-        { x: 2540, y: groundY - 705, type: 'heart',  vx: 0, vy: 0, collected: false },
-        // Пляшка горілки (1 шт. на рівень — при взятті на 10с інвертує кнопки вліво/вправо і вгору/вниз)
-        { x: 1440, y: groundY - 380, type: 'vodka',  vx: 0, vy: 0, collected: false },
-        // 1 АЛМАЗ НА РІВЕНЬ — запускає тематичну міні-ігру рівня
-        { x: lvl.flyingCar ? 1950 : 1720, y: lvl.flyingCar ? groundY - 260 : groundY - 520, type: 'diamond', vx: 0, vy: 0, collected: false }
-    ];
+    // Випадкові бонуси, пляшка горілки та портал міні-гри щоразу при створенні рівня
+    items = [];
+    const bonusTypes = ['knife', 'pistol', 'heart', 'knife', 'heart'];
+    for (let k = 0; k < bonusTypes.length; k++) {
+        const rp = pickRandPlat();
+        const ix = rp ? randInt(rp.x + 25, Math.max(rp.x + 30, rp.x + rp.w - 80)) : randInt(400, LEVEL_WIDTH - 700);
+        const iy = rp ? (rp.y - 62) : (groundY - 62);
+        items.push({ x: ix, y: iy, type: bonusTypes[k], vx: 0, vy: 0, collected: false });
+    }
 
-    document.getElementById('jump-label').innerText = lvl.flyingCar ? "Вгору" : "Стрибок";
+    const vodkaPlat = pickRandPlat();
+    items.push({
+        x: vodkaPlat ? randInt(vodkaPlat.x + 30, Math.max(vodkaPlat.x + 35, vodkaPlat.x + vodkaPlat.w - 85)) : randInt(800, LEVEL_WIDTH - 900),
+        y: vodkaPlat ? (vodkaPlat.y - 74) : (groundY - 74),
+        type: 'vodka',
+        vx: 0,
+        vy: 0,
+        collected: false
+    });
+
+    const portalPlat = pickRandPlat();
+    items.push({
+        x: portalPlat ? randInt(portalPlat.x + 40, Math.max(portalPlat.x + 45, portalPlat.x + portalPlat.w - 95)) : randInt(1100, LEVEL_WIDTH - 1000),
+        y: portalPlat ? (portalPlat.y - 84) : (lvl.flyingCar ? groundY - 260 : groundY - 90),
+        type: 'diamond',
+        vx: 0,
+        vy: 0,
+        collected: false
+    });
+
+document.getElementById('jump-label').innerText = lvl.flyingCar ? "Вгору" : "Стрибок";
     document.getElementById('history-title').innerText = lvl.historyTitle;
     document.getElementById('history-text').innerText = lvl.historyText;
     document.getElementById('history-modal').classList.remove('hidden');
