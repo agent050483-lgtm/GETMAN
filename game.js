@@ -211,12 +211,39 @@ bgSichVideo.addEventListener('ended', () => {
     bgSichVideo.play().catch(() => {});
 });
 
+const bgBridgeVideo = document.createElement('video');
+bgBridgeVideo.src = 'crimean_bridge_bg.mp4';
+bgBridgeVideo.loop = true;
+bgBridgeVideo.muted = true;
+bgBridgeVideo.autoplay = true;
+bgBridgeVideo.playsInline = true;
+bgBridgeVideo.setAttribute('playsinline', '');
+bgBridgeVideo.setAttribute('muted', '');
+bgBridgeVideo.preload = 'auto';
+bgBridgeVideo.ready = false;
+
+bgBridgeVideo.addEventListener('loadeddata', () => {
+    bgBridgeVideo.ready = true;
+    bgBridgeVideo.play().catch(() => {});
+});
+bgBridgeVideo.addEventListener('canplay', () => {
+    bgBridgeVideo.ready = true;
+    if (bgBridgeVideo.paused) bgBridgeVideo.play().catch(() => {});
+});
+bgBridgeVideo.addEventListener('ended', () => {
+    bgBridgeVideo.currentTime = 0;
+    bgBridgeVideo.play().catch(() => {});
+});
+
 function ensureBgVideosPlaying() {
     if (bgVillageVideo && bgVillageVideo.paused && bgVillageVideo.readyState >= 2) {
         bgVillageVideo.play().catch(() => {});
     }
     if (bgSichVideo && bgSichVideo.paused && bgSichVideo.readyState >= 2) {
         bgSichVideo.play().catch(() => {});
+    }
+    if (bgBridgeVideo && bgBridgeVideo.paused && bgBridgeVideo.readyState >= 2) {
+        bgBridgeVideo.play().catch(() => {});
     }
 }
 
@@ -686,9 +713,15 @@ function drawLevelThumbnail(cvs, lvl) {
         tctx.drawImage(sprites[lvl.bgKey], 0, 0, w, h);
         return;
     }
-    if (lvl.sceneType === 'modern_bridge' && sprites.bg_bridge && sprites.bg_bridge.loaded) {
-        tctx.drawImage(sprites.bg_bridge, 0, 0, w, h);
-        return;
+    if (lvl.sceneType === 'modern_bridge') {
+        if (bgBridgeVideo && bgBridgeVideo.ready && bgBridgeVideo.readyState >= 2) {
+            tctx.drawImage(bgBridgeVideo, 0, 0, w, h);
+            return;
+        }
+        if (sprites.bg_bridge && sprites.bg_bridge.loaded) {
+            tctx.drawImage(sprites.bg_bridge, 0, 0, w, h);
+            return;
+        }
     }
     if (lvl.sceneType === 'cossack_sich') {
         if (bgSichVideo && bgSichVideo.ready && bgSichVideo.readyState >= 2) {
@@ -1735,13 +1768,14 @@ function drawBackground() {
         const scrollOffset = ((cameraX * 0.22) % bgW + bgW) % bgW;
         ctx.drawImage(sprites[lvl.bgKey], -scrollOffset, 0, bgW, bgH);
         ctx.drawImage(sprites[lvl.bgKey], bgW - scrollOffset, 0, bgW, bgH);
-    } else if (lvl.sceneType === 'modern_bridge' && sprites.bg_bridge && sprites.bg_bridge.loaded) {
+    } else if (lvl.sceneType === 'modern_bridge' && ((bgBridgeVideo && bgBridgeVideo.ready && bgBridgeVideo.readyState >= 2) || (sprites.bg_bridge && sprites.bg_bridge.loaded))) {
         const bgW = canvas.width;
         const bgH = canvas.height;
         const scrollOffset = ((cameraX * 0.25) % bgW + bgW) % bgW;
-        ctx.drawImage(sprites.bg_bridge, -scrollOffset, 0, bgW, bgH);
-        ctx.drawImage(sprites.bg_bridge, bgW - scrollOffset, 0, bgW, bgH);
-        ctx.fillStyle = "rgba(10, 15, 25, 0.22)";
+        const bridgeSrc = (bgBridgeVideo && bgBridgeVideo.ready && bgBridgeVideo.readyState >= 2) ? bgBridgeVideo : sprites.bg_bridge;
+        ctx.drawImage(bridgeSrc, -scrollOffset, 0, bgW, bgH);
+        ctx.drawImage(bridgeSrc, bgW - scrollOffset, 0, bgW, bgH);
+        ctx.fillStyle = "rgba(10, 15, 25, 0.16)";
         ctx.fillRect(0, 0, canvas.width, canvas.height);
     } else if (lvl.sceneType === 'cossack_sich' && ((bgSichVideo && bgSichVideo.ready && bgSichVideo.readyState >= 2) || (sprites.bg_sich && sprites.bg_sich.loaded))) {
         const bgW = canvas.width;
@@ -2501,46 +2535,86 @@ function triggerMiniAction() {
 }
 
 function drawCossackEggCatcher(ctx, W, H, st) {
-    // Малюємо точно завантажений шаблон міні-гри «Козак ловить яйця»
-    if (typeof eggTemplateImg === 'undefined') {
-        window.eggTemplateImg = new Image();
-        window.eggTemplateImg.src = 'egg_gadget_template.png';
+    // Завантажуємо чистий шаблон без статичного козака + вирізаний спрайт козака з кошиком
+    if (typeof eggTemplateCleanImg === 'undefined') {
+        window.eggTemplateCleanImg = new Image();
+        window.eggTemplateCleanImg.src = 'egg_gadget_template_clean.png';
     }
-    const tpl = window.eggTemplateImg;
+    if (typeof cossackEggHeroImg === 'undefined') {
+        window.cossackEggHeroImg = new Image();
+        window.cossackEggHeroImg.src = 'cossack_egg_hero.png';
+    }
+    const tpl = window.eggTemplateCleanImg;
+    const heroImg = window.cossackEggHeroImg;
 
     if (tpl && tpl.complete && tpl.naturalWidth > 0) {
         ctx.drawImage(tpl, 0, 0, W, H);
     } else {
-        ctx.fillStyle = '#e7eae2';
+        ctx.fillStyle = '#e2e0e3';
         ctx.fillRect(0, 0, W, H);
     }
 
-    // Координати 4 жолобів у межах шаблону (W x H):
+    // Координати 4 жолобів у межах екрана шаблону (723 x 480):
     // 0 = верх-ліво (↖), 1 = низ-ліво (↙), 2 = верх-право (↗), 3 = низ-право (↘)
     const chutes = [
-        { slot: 0, x1: W * 0.235, y1: H * 0.42, x2: W * 0.375, y2: H * 0.54, catchX: W * 0.385, catchY: H * 0.56 },
-        { slot: 1, x1: W * 0.235, y1: H * 0.58, x2: W * 0.375, y2: H * 0.70, catchX: W * 0.385, catchY: H * 0.72 },
-        { slot: 2, x1: W * 0.765, y1: H * 0.42, x2: W * 0.625, y2: H * 0.54, catchX: W * 0.615, catchY: H * 0.56 },
-        { slot: 3, x1: W * 0.765, y1: H * 0.58, x2: W * 0.625, y2: H * 0.70, catchX: W * 0.615, catchY: H * 0.72 }
+        { slot: 0, x1: W * 0.225, y1: H * 0.34, x2: W * 0.312, y2: H * 0.445, catchX: W * 0.325, catchY: H * 0.455 },
+        { slot: 1, x1: W * 0.225, y1: H * 0.505, x2: W * 0.312, y2: H * 0.615, catchX: W * 0.325, catchY: H * 0.625 },
+        { slot: 2, x1: W * 0.775, y1: H * 0.34, x2: W * 0.688, y2: H * 0.445, catchX: W * 0.675, catchY: H * 0.455 },
+        { slot: 3, x1: W * 0.775, y1: H * 0.505, x2: W * 0.688, y2: H * 0.615, catchX: W * 0.675, catchY: H * 0.625 }
     ];
 
-    // Підсвічуємо активну позицію кошика / слота на екрані шаблону
-    const actCh = chutes[st.cossackSlot] || chutes[1];
+    // Плавна анімація позиції козака та кошика з руками (вліво / вправо / вгору / вниз)
+    const targetSide = st.cossackSlot >= 2 ? 1 : -1; // -1 = дивиться вліво, +1 = дивиться вправо
+    const targetLift = (st.cossackSlot === 0 || st.cossackSlot === 2) ? -1 : 0; // -1 = верхній жолоб, 0 = нижній
+    if (typeof st.animSide === 'undefined') st.animSide = targetSide;
+    if (typeof st.animLift === 'undefined') st.animLift = targetLift;
+    if (typeof st.catchBounce === 'undefined') st.catchBounce = 0;
+
+    st.animSide += (targetSide - st.animSide) * 0.28;
+    st.animLift += (targetLift - st.animLift) * 0.28;
+    if (st.catchBounce > 0) st.catchBounce = Math.max(0, st.catchBounce - 0.12);
+
+    const facingRight = st.animSide >= 0;
+    const isUpper = st.animLift < -0.45;
+    const liftOffsetY = st.animLift * (H * 0.145) - Math.sin(st.catchBounce * Math.PI) * 8;
+    const stepShiftX = st.animSide * (W * 0.068);
+
+    // Малюємо козака з анімованим рухом рук і кошика в потрібну сторону
     ctx.save();
-    ctx.strokeStyle = '#d32f2f';
-    ctx.lineWidth = 3;
-    ctx.beginPath();
-    ctx.arc(actCh.catchX, actCh.catchY, 18, 0, Math.PI * 2);
-    ctx.stroke();
+    const centerX = W * 0.5 + stepShiftX;
+    const baseY = H * 0.768;
+    ctx.translate(centerX, baseY);
+    if (facingRight) {
+        ctx.scale(-1, 1); // Оригінальний спрайт у шаблоні дивиться вліво, віддзеркалюємо коли дивиться вправо
+    }
+
+    if (heroImg && heroImg.complete && heroImg.naturalWidth > 0) {
+        const hw = W * 0.205;
+        const hh = H * 0.375;
+        // Нижня частина тіла козака (ноги в червоних шароварах та тулуб) стоїть на землі
+        ctx.drawImage(
+            heroImg,
+            0, heroImg.naturalHeight * 0.44, heroImg.naturalWidth, heroImg.naturalHeight * 0.56,
+            -hw * 0.46, -hh * 0.56, hw, hh * 0.56
+        );
+        // Верхня частина (голова з оселедцем, руки та кошик) плавно піднімається/опускається до верхнього чи нижнього жолоба
+        ctx.save();
+        ctx.translate(0, liftOffsetY * 0.65);
+        ctx.rotate(st.animLift * 0.14);
+        ctx.drawImage(
+            heroImg,
+            0, 0, heroImg.naturalWidth, heroImg.naturalHeight * 0.52,
+            -hw * 0.48, -hh * 1.02, hw, hh * 0.52
+        );
+        ctx.restore();
+    }
     ctx.restore();
 
-    // Табло монеток і яєць у верхній частині екрана шаблону
+    // LCD-табло монеток і яєць у верхньому правому куті екрана гаджета
     ctx.save();
-    ctx.fillStyle = 'rgba(235, 238, 230, 0.92)';
-    ctx.fillRect(W * 0.52, H * 0.22, W * 0.24, H * 0.085);
     ctx.fillStyle = '#181818';
-    ctx.font = 'bold 16px monospace';
-    ctx.fillText(`🪙 ${st.coins}  🥚 ${st.eggsCaught}`, W * 0.535, H * 0.275);
+    ctx.font = 'bold 21px monospace';
+    ctx.fillText(`🪙${String(st.coins).padStart(3, '0')}  🥚${st.eggsCaught}`, W * 0.515, H * 0.305);
     ctx.restore();
 
     // Спавн та рух яєць по жолобах
@@ -2556,20 +2630,25 @@ function drawCossackEggCatcher(ctx, W, H, st) {
         const ch = chutes[eg.slot];
         eg.t += eg.speed;
         const ex = ch.x1 + (ch.x2 - ch.x1) * Math.min(1, eg.t);
-        const ey = ch.y1 + (ch.y2 - ch.y1) * Math.min(1, eg.t) - 8;
+        const ey = ch.y1 + (ch.y2 - ch.y1) * Math.min(1, eg.t) - 6;
 
+        ctx.save();
+        ctx.translate(ex, ey);
+        ctx.rotate(eg.t * 6 * (eg.slot < 2 ? 1 : -1));
         ctx.fillStyle = '#ffffff';
         ctx.strokeStyle = '#181818';
-        ctx.lineWidth = 2.2;
+        ctx.lineWidth = 2.4;
         ctx.beginPath();
-        ctx.ellipse(ex, ey, 7, 10, 0, 0, Math.PI * 2);
+        ctx.ellipse(0, 0, 7.5, 10.5, 0, 0, Math.PI * 2);
         ctx.fill();
         ctx.stroke();
+        ctx.restore();
 
         if (eg.t >= 1) {
             if (st.cossackSlot === eg.slot) {
                 st.eggsCaught += 1;
-                addMiniCoins(st, 1); // +1 монетка за кожне яйце
+                st.catchBounce = 1.0;
+                addMiniCoins(st, 1); // +1 монетка за кожне спіймане яйце
                 playSfx('pickup');
             } else {
                 st.missed += 1;
@@ -2578,7 +2657,7 @@ function drawCossackEggCatcher(ctx, W, H, st) {
                 playSfx('enemy_hit');
                 ctx.fillStyle = '#181818';
                 ctx.beginPath();
-                ctx.ellipse(ch.catchX, H * 0.79, 13, 4.5, 0, 0, Math.PI * 2);
+                ctx.ellipse(ch.catchX, H * 0.745, 13, 4.5, 0, 0, Math.PI * 2);
                 ctx.fill();
             }
             st.eggs.splice(i, 1);
@@ -3015,7 +3094,7 @@ function finishMiniGame(claimReward) {
             miniGameState.aimX = mx;
             miniGameState.aimY = my;
             if (miniGameState.lvlIdx === 0) {
-                const topHalf = my < cvs.height * 0.56;
+                const topHalf = my < cvs.height * 0.48;
                 const rightHalf = mx >= cvs.width * 0.5;
                 if (topHalf && !rightHalf) setCossackEggSlot(0);
                 else if (!topHalf && !rightHalf) setCossackEggSlot(1);
