@@ -649,3 +649,15 @@ button:active {
     object-fit: contain;
     vertical-align: middle;
 }
+
+.hud-coins-badge {
+    background: rgba(66, 40, 8, 0.92) !important;
+    border-color: #ffd700 !important;
+    color: #fff3a1 !important;
+}
+
+.hud-coin-icon {
+    font-size: 1.35rem;
+    line-height: 1;
+    display: inline-block;
+}
