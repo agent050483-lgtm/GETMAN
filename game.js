@@ -1166,9 +1166,9 @@ function initLevel(levelIdx) {
     ]);
 
     barrels = lvl.flyingCar ? [] : [
-        { x: 460,  y: groundY - 52, w: 52, h: 52, vx: -1.6, vy: 0, angle: 0, minX: 320,  maxX: 920,  chopped: false, hitCooldown: 0 },
-        { x: 1340, y: groundY - 52, w: 52, h: 52, vx: -1.9, vy: 0, angle: 0, minX: 1050, maxX: 1750, chopped: false, hitCooldown: 0 },
-        { x: 2320, y: groundY - 52, w: 52, h: 52, vx: -2.1, vy: 0, angle: 0, minX: 1950, maxX: 2650, chopped: false, hitCooldown: 0 }
+        { x: 460,  y: groundY - 52, w: 52, h: 52, vx: 0, vy: 0, angle: 0, minX: 460,  maxX: 460,  chopped: false, hitCooldown: 0 },
+        { x: 1340, y: groundY - 52, w: 52, h: 52, vx: 0, vy: 0, angle: 0, minX: 1340, maxX: 1340, chopped: false, hitCooldown: 0 },
+        { x: 2320, y: groundY - 52, w: 52, h: 52, vx: 0, vy: 0, angle: 0, minX: 2320, maxX: 2320, chopped: false, hitCooldown: 0 }
     ];
 
     enemies = buildSixEnemiesForLevel(lvl, groundY, platforms);
@@ -1466,10 +1466,9 @@ function update() {
             if (b.chopped) continue;
             if (b.hitCooldown > 0) b.hitCooldown--;
 
-            b.x += b.vx;
-            b.angle += b.vx * 0.05;
-            if (b.x <= b.minX) { b.x = b.minX; b.vx = Math.abs(b.vx); }
-            if (b.x + b.w >= b.maxX) { b.x = b.maxX - b.w; b.vx = -Math.abs(b.vx); }
+            // Бочка стоїть нерухомо (не котиться)
+            b.vx = 0;
+            b.angle = 0;
 
             b.vy += GRAVITY;
             b.y += b.vy;
@@ -1484,7 +1483,6 @@ function update() {
                 player.y = b.y - player.h;
                 player.vy = 0;
                 player.jumpsLeft = 2;
-                player.x += b.vx * 0.7;
             }
         }
 
@@ -2503,93 +2501,151 @@ function triggerMiniAction() {
 }
 
 function drawCossackEggCatcher(ctx, W, H, st) {
-    // Чорно-білий екран гаджета з козаком по центру
-    ctx.fillStyle = '#eceee8';
+    // Ретро-екран електроніки з козаком по центру (червоні шаровари, вишиванка, оселедець і кошик)
+    ctx.fillStyle = '#e7eae2';
     ctx.fillRect(0, 0, W, H);
 
-    ctx.strokeStyle = '#181818';
-    ctx.lineWidth = 4;
-    ctx.strokeRect(10, 10, W - 20, H - 20);
+    ctx.strokeStyle = '#141414';
+    ctx.lineWidth = 6;
+    ctx.strokeRect(8, 8, W - 16, H - 16);
+
+    // Верхнє табло монеток на екрані гаджета
+    ctx.fillStyle = '#141414';
+    ctx.font = 'bold 22px monospace';
+    ctx.fillText(`🪙 ${st.coins}  |  🥚 ${st.eggsCaught}`, W * 0.56, 44);
+
+    // Трава знизу
+    ctx.fillStyle = '#3b4d2b';
+    ctx.fillRect(104, H - 56, 98, 12);
+    ctx.fillRect(W - 220, H - 56, 110, 12);
 
     const midX = W / 2;
     const chutes = [
-        { slot: 0, x1: 68, y1: 112, x2: midX - 78, y2: 162, catchX: midX - 78, catchY: 164 },
-        { slot: 1, x1: 68, y1: 248, x2: midX - 78, y2: 298, catchX: midX - 78, catchY: 300 },
-        { slot: 2, x1: W - 68, y1: 112, x2: midX + 78, y2: 162, catchX: midX + 78, catchY: 164 },
-        { slot: 3, x1: W - 68, y1: 248, x2: midX + 78, y2: 298, catchX: midX + 78, catchY: 300 }
+        { slot: 0, x1: 72, y1: 125, x2: midX - 96, y2: 185, catchX: midX - 96, catchY: 188 },
+        { slot: 1, x1: 72, y1: 235, x2: midX - 96, y2: 295, catchX: midX - 96, catchY: 298 },
+        { slot: 2, x1: W - 72, y1: 125, x2: midX + 96, y2: 185, catchX: midX + 96, catchY: 188 },
+        { slot: 3, x1: W - 72, y1: 235, x2: midX + 96, y2: 295, catchX: midX + 96, catchY: 298 }
     ];
 
-    ctx.strokeStyle = '#181818';
-    ctx.lineWidth = 5;
     for (const ch of chutes) {
+        // Дерев'яний жолоб
+        ctx.strokeStyle = '#8b261d';
+        ctx.lineWidth = 6;
         ctx.beginPath();
         ctx.moveTo(ch.x1, ch.y1);
         ctx.lineTo(ch.x2, ch.y2);
         ctx.stroke();
 
-        ctx.fillStyle = '#181818';
+        // Курка на сідалі
+        const isLeft = ch.slot < 2;
+        ctx.save();
+        ctx.translate(ch.x1, ch.y1 - 14);
+        if (!isLeft) ctx.scale(-1, 1);
+        ctx.fillStyle = '#2a2a2a';
         ctx.beginPath();
-        ctx.arc(ch.x1, ch.y1 - 12, 13, 0, Math.PI * 2);
+        ctx.ellipse(0, 0, 18, 13, 0, 0, Math.PI * 2);
         ctx.fill();
+        ctx.beginPath();
+        ctx.arc(12, -12, 9, 0, Math.PI * 2);
+        ctx.fill();
+        // Червоний гребінець і дзьоб
+        ctx.fillStyle = '#c62828';
+        ctx.beginPath();
+        ctx.arc(12, -22, 4, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.beginPath();
+        ctx.moveTo(20, -13); ctx.lineTo(28, -10); ctx.lineTo(20, -7);
+        ctx.fill();
+        ctx.restore();
     }
 
+    // Козак по центру екрана
     const facingRight = st.cossackSlot >= 2;
-    const cossackX = midX;
-    const cossackBaseY = H - 36;
+    const isUpper = (st.cossackSlot === 0 || st.cossackSlot === 2);
+    const cossackX = midX + (facingRight ? 18 : -18);
+    const cossackBaseY = H - 52;
 
     ctx.save();
     ctx.translate(cossackX, cossackBaseY);
     if (!facingRight) ctx.scale(-1, 1);
 
-    ctx.strokeStyle = '#181818';
-    ctx.lineWidth = 8;
-    ctx.beginPath();
-    ctx.moveTo(-8, -46); ctx.lineTo(-16, 0);
-    ctx.moveTo(8, -46); ctx.lineTo(18, 0);
-    ctx.stroke();
+    // Чоботи
+    ctx.fillStyle = '#181818';
+    ctx.fillRect(-34, -18, 22, 18);
+    ctx.fillRect(10, -18, 22, 18);
 
-    ctx.fillStyle = '#222222';
-    ctx.fillRect(-16, -96, 32, 52);
-
-    ctx.fillStyle = '#ffffff';
+    // Червоні шаровари
+    ctx.fillStyle = '#d32f2f';
     ctx.strokeStyle = '#181818';
     ctx.lineWidth = 3;
     ctx.beginPath();
-    ctx.arc(0, -114, 15, 0, Math.PI * 2);
+    ctx.moveTo(-18, -74);
+    ctx.lineTo(-34, -18);
+    ctx.lineTo(-10, -18);
+    ctx.lineTo(0, -48);
+    ctx.lineTo(10, -18);
+    ctx.lineTo(32, -18);
+    ctx.lineTo(18, -74);
+    ctx.closePath();
     ctx.fill();
     ctx.stroke();
 
+    // Чорний пояс
     ctx.fillStyle = '#181818';
-    ctx.beginPath();
-    ctx.moveTo(-18, -120);
-    ctx.lineTo(18, -120);
-    ctx.lineTo(12, -138);
-    ctx.lineTo(-10, -134);
-    ctx.closePath();
-    ctx.fill();
+    ctx.fillRect(-19, -84, 38, 12);
 
-    const basketLocalX = 56;
-    const basketLocalY = (st.cossackSlot === 0 || st.cossackSlot === 2) ? -195 : -78;
+    // Біла вишиванка
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(-18, -126, 36, 42);
+    ctx.strokeRect(-18, -126, 36, 42);
+
+    // Голова, вуса та оселедець
+    ctx.fillStyle = '#f5deb3';
+    ctx.beginPath();
+    ctx.arc(0, -144, 17, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+
+    // Оселедець
+    ctx.strokeStyle = '#181818';
+    ctx.lineWidth = 4;
+    ctx.beginPath();
+    ctx.moveTo(-2, -160);
+    ctx.quadraticCurveTo(-18, -172, -26, -154);
+    ctx.stroke();
+
+    // Вуси
+    ctx.beginPath();
+    ctx.moveTo(4, -138);
+    ctx.quadraticCurveTo(16, -136, 18, -126);
+    ctx.stroke();
+
+    // Руки та кошик у верхній або нижній позиції
+    const basketLocalX = 68;
+    const basketLocalY = isUpper ? -156 : -76;
+
     ctx.strokeStyle = '#181818';
     ctx.lineWidth = 6;
     ctx.beginPath();
-    ctx.moveTo(10, -84);
-    ctx.lineTo(basketLocalX, basketLocalY + 8);
+    ctx.moveTo(12, -114);
+    ctx.lineTo(basketLocalX - 16, basketLocalY + 4);
     ctx.stroke();
 
-    ctx.fillStyle = '#ffffff';
+    // Плетений кошик з яйцями
+    ctx.fillStyle = '#d4a359';
     ctx.strokeStyle = '#181818';
     ctx.lineWidth = 3;
     ctx.beginPath();
-    ctx.arc(basketLocalX, basketLocalY, 22, 0, Math.PI);
+    ctx.arc(basketLocalX, basketLocalY, 26, 0, Math.PI);
     ctx.closePath();
     ctx.fill();
     ctx.stroke();
 
     ctx.restore();
 
+    // Спавн і рух яєць
     st.spawnTimer++;
-    const spawnInterval = Math.max(30, 56 - Math.floor(st.eggsCaught / 5));
+    const spawnInterval = Math.max(28, 54 - Math.floor(st.eggsCaught / 5));
     if (st.spawnTimer % spawnInterval === 0) {
         const slot = Math.floor(Math.random() * 4);
         st.eggs.push({ slot, t: 0, speed: 0.015 + Math.min(0.015, st.eggsCaught * 0.0005) });
@@ -2613,7 +2669,7 @@ function drawCossackEggCatcher(ctx, W, H, st) {
         if (eg.t >= 1) {
             if (st.cossackSlot === eg.slot) {
                 st.eggsCaught += 1;
-                addMiniCoins(st, 1); // +1 монетка за кожне спіймане яйце
+                addMiniCoins(st, 1); // +1 монетка за кожне яйце
                 playSfx('pickup');
             } else {
                 st.missed += 1;
@@ -2622,7 +2678,7 @@ function drawCossackEggCatcher(ctx, W, H, st) {
                 playSfx('enemy_hit');
                 ctx.fillStyle = '#181818';
                 ctx.beginPath();
-                ctx.ellipse(ch.catchX, H - 24, 14, 5, 0, 0, Math.PI * 2);
+                ctx.ellipse(ch.catchX, H - 46, 15, 5, 0, 0, Math.PI * 2);
                 ctx.fill();
             }
             st.eggs.splice(i, 1);

@@ -617,11 +617,16 @@ button:active {
 }
 
 /* ЧОРНО-БІЛИЙ ГАДЖЕТ ДЛЯ МІНІ-ГРИ «КРАСИВИЙ ВОВК / КОЗАК ЛОВИТЬ ЯЙЦЯ» */
+.gadget-red-btn {
+    background: radial-gradient(circle at 35% 30%, #ff5252, #b71c1c 75%) !important;
+    border: 4px solid #2b2b2b !important;
+    color: #fff !important;
+    box-shadow: 0 5px 0 #1f1f1f, 0 8px 14px rgba(0, 0, 0, 0.45) !important;
+}
+
 .minigame-bw-mode #minigameCanvas {
-    filter: grayscale(100%) contrast(145%) brightness(105%);
-    background: #e9ece6;
-    border-color: #111111;
-    border-radius: 6px;
+    border-color: #2b2b2b;
+    box-shadow: inset 0 0 0 4px #181818;
 }
 
 .minigame-bw-mode .gadget-btn {
