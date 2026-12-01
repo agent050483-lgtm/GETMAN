@@ -2501,149 +2501,49 @@ function triggerMiniAction() {
 }
 
 function drawCossackEggCatcher(ctx, W, H, st) {
-    // Ретро-екран електроніки з козаком по центру (червоні шаровари, вишиванка, оселедець і кошик)
-    ctx.fillStyle = '#e7eae2';
-    ctx.fillRect(0, 0, W, H);
+    // Малюємо точно завантажений шаблон міні-гри «Козак ловить яйця»
+    if (typeof eggTemplateImg === 'undefined') {
+        window.eggTemplateImg = new Image();
+        window.eggTemplateImg.src = 'egg_gadget_template.png';
+    }
+    const tpl = window.eggTemplateImg;
 
-    ctx.strokeStyle = '#141414';
-    ctx.lineWidth = 6;
-    ctx.strokeRect(8, 8, W - 16, H - 16);
-
-    // Верхнє табло монеток на екрані гаджета
-    ctx.fillStyle = '#141414';
-    ctx.font = 'bold 22px monospace';
-    ctx.fillText(`🪙 ${st.coins}  |  🥚 ${st.eggsCaught}`, W * 0.56, 44);
-
-    // Трава знизу
-    ctx.fillStyle = '#3b4d2b';
-    ctx.fillRect(104, H - 56, 98, 12);
-    ctx.fillRect(W - 220, H - 56, 110, 12);
-
-    const midX = W / 2;
-    const chutes = [
-        { slot: 0, x1: 72, y1: 125, x2: midX - 96, y2: 185, catchX: midX - 96, catchY: 188 },
-        { slot: 1, x1: 72, y1: 235, x2: midX - 96, y2: 295, catchX: midX - 96, catchY: 298 },
-        { slot: 2, x1: W - 72, y1: 125, x2: midX + 96, y2: 185, catchX: midX + 96, catchY: 188 },
-        { slot: 3, x1: W - 72, y1: 235, x2: midX + 96, y2: 295, catchX: midX + 96, catchY: 298 }
-    ];
-
-    for (const ch of chutes) {
-        // Дерев'яний жолоб
-        ctx.strokeStyle = '#8b261d';
-        ctx.lineWidth = 6;
-        ctx.beginPath();
-        ctx.moveTo(ch.x1, ch.y1);
-        ctx.lineTo(ch.x2, ch.y2);
-        ctx.stroke();
-
-        // Курка на сідалі
-        const isLeft = ch.slot < 2;
-        ctx.save();
-        ctx.translate(ch.x1, ch.y1 - 14);
-        if (!isLeft) ctx.scale(-1, 1);
-        ctx.fillStyle = '#2a2a2a';
-        ctx.beginPath();
-        ctx.ellipse(0, 0, 18, 13, 0, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.beginPath();
-        ctx.arc(12, -12, 9, 0, Math.PI * 2);
-        ctx.fill();
-        // Червоний гребінець і дзьоб
-        ctx.fillStyle = '#c62828';
-        ctx.beginPath();
-        ctx.arc(12, -22, 4, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.beginPath();
-        ctx.moveTo(20, -13); ctx.lineTo(28, -10); ctx.lineTo(20, -7);
-        ctx.fill();
-        ctx.restore();
+    if (tpl && tpl.complete && tpl.naturalWidth > 0) {
+        ctx.drawImage(tpl, 0, 0, W, H);
+    } else {
+        ctx.fillStyle = '#e7eae2';
+        ctx.fillRect(0, 0, W, H);
     }
 
-    // Козак по центру екрана
-    const facingRight = st.cossackSlot >= 2;
-    const isUpper = (st.cossackSlot === 0 || st.cossackSlot === 2);
-    const cossackX = midX + (facingRight ? 18 : -18);
-    const cossackBaseY = H - 52;
+    // Координати 4 жолобів у межах шаблону (W x H):
+    // 0 = верх-ліво (↖), 1 = низ-ліво (↙), 2 = верх-право (↗), 3 = низ-право (↘)
+    const chutes = [
+        { slot: 0, x1: W * 0.235, y1: H * 0.42, x2: W * 0.375, y2: H * 0.54, catchX: W * 0.385, catchY: H * 0.56 },
+        { slot: 1, x1: W * 0.235, y1: H * 0.58, x2: W * 0.375, y2: H * 0.70, catchX: W * 0.385, catchY: H * 0.72 },
+        { slot: 2, x1: W * 0.765, y1: H * 0.42, x2: W * 0.625, y2: H * 0.54, catchX: W * 0.615, catchY: H * 0.56 },
+        { slot: 3, x1: W * 0.765, y1: H * 0.58, x2: W * 0.625, y2: H * 0.70, catchX: W * 0.615, catchY: H * 0.72 }
+    ];
 
+    // Підсвічуємо активну позицію кошика / слота на екрані шаблону
+    const actCh = chutes[st.cossackSlot] || chutes[1];
     ctx.save();
-    ctx.translate(cossackX, cossackBaseY);
-    if (!facingRight) ctx.scale(-1, 1);
-
-    // Чоботи
-    ctx.fillStyle = '#181818';
-    ctx.fillRect(-34, -18, 22, 18);
-    ctx.fillRect(10, -18, 22, 18);
-
-    // Червоні шаровари
-    ctx.fillStyle = '#d32f2f';
-    ctx.strokeStyle = '#181818';
+    ctx.strokeStyle = '#d32f2f';
     ctx.lineWidth = 3;
     ctx.beginPath();
-    ctx.moveTo(-18, -74);
-    ctx.lineTo(-34, -18);
-    ctx.lineTo(-10, -18);
-    ctx.lineTo(0, -48);
-    ctx.lineTo(10, -18);
-    ctx.lineTo(32, -18);
-    ctx.lineTo(18, -74);
-    ctx.closePath();
-    ctx.fill();
+    ctx.arc(actCh.catchX, actCh.catchY, 18, 0, Math.PI * 2);
     ctx.stroke();
-
-    // Чорний пояс
-    ctx.fillStyle = '#181818';
-    ctx.fillRect(-19, -84, 38, 12);
-
-    // Біла вишиванка
-    ctx.fillStyle = '#ffffff';
-    ctx.fillRect(-18, -126, 36, 42);
-    ctx.strokeRect(-18, -126, 36, 42);
-
-    // Голова, вуса та оселедець
-    ctx.fillStyle = '#f5deb3';
-    ctx.beginPath();
-    ctx.arc(0, -144, 17, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.stroke();
-
-    // Оселедець
-    ctx.strokeStyle = '#181818';
-    ctx.lineWidth = 4;
-    ctx.beginPath();
-    ctx.moveTo(-2, -160);
-    ctx.quadraticCurveTo(-18, -172, -26, -154);
-    ctx.stroke();
-
-    // Вуси
-    ctx.beginPath();
-    ctx.moveTo(4, -138);
-    ctx.quadraticCurveTo(16, -136, 18, -126);
-    ctx.stroke();
-
-    // Руки та кошик у верхній або нижній позиції
-    const basketLocalX = 68;
-    const basketLocalY = isUpper ? -156 : -76;
-
-    ctx.strokeStyle = '#181818';
-    ctx.lineWidth = 6;
-    ctx.beginPath();
-    ctx.moveTo(12, -114);
-    ctx.lineTo(basketLocalX - 16, basketLocalY + 4);
-    ctx.stroke();
-
-    // Плетений кошик з яйцями
-    ctx.fillStyle = '#d4a359';
-    ctx.strokeStyle = '#181818';
-    ctx.lineWidth = 3;
-    ctx.beginPath();
-    ctx.arc(basketLocalX, basketLocalY, 26, 0, Math.PI);
-    ctx.closePath();
-    ctx.fill();
-    ctx.stroke();
-
     ctx.restore();
 
-    // Спавн і рух яєць
+    // Табло монеток і яєць у верхній частині екрана шаблону
+    ctx.save();
+    ctx.fillStyle = 'rgba(235, 238, 230, 0.92)';
+    ctx.fillRect(W * 0.52, H * 0.22, W * 0.24, H * 0.085);
+    ctx.fillStyle = '#181818';
+    ctx.font = 'bold 16px monospace';
+    ctx.fillText(`🪙 ${st.coins}  🥚 ${st.eggsCaught}`, W * 0.535, H * 0.275);
+    ctx.restore();
+
+    // Спавн та рух яєць по жолобах
     st.spawnTimer++;
     const spawnInterval = Math.max(28, 54 - Math.floor(st.eggsCaught / 5));
     if (st.spawnTimer % spawnInterval === 0) {
@@ -2656,13 +2556,13 @@ function drawCossackEggCatcher(ctx, W, H, st) {
         const ch = chutes[eg.slot];
         eg.t += eg.speed;
         const ex = ch.x1 + (ch.x2 - ch.x1) * Math.min(1, eg.t);
-        const ey = ch.y1 + (ch.y2 - ch.y1) * Math.min(1, eg.t) - 10;
+        const ey = ch.y1 + (ch.y2 - ch.y1) * Math.min(1, eg.t) - 8;
 
         ctx.fillStyle = '#ffffff';
         ctx.strokeStyle = '#181818';
-        ctx.lineWidth = 2.5;
+        ctx.lineWidth = 2.2;
         ctx.beginPath();
-        ctx.ellipse(ex, ey, 8, 11, 0, 0, Math.PI * 2);
+        ctx.ellipse(ex, ey, 7, 10, 0, 0, Math.PI * 2);
         ctx.fill();
         ctx.stroke();
 
@@ -2678,7 +2578,7 @@ function drawCossackEggCatcher(ctx, W, H, st) {
                 playSfx('enemy_hit');
                 ctx.fillStyle = '#181818';
                 ctx.beginPath();
-                ctx.ellipse(ch.catchX, H - 46, 15, 5, 0, 0, Math.PI * 2);
+                ctx.ellipse(ch.catchX, H * 0.79, 13, 4.5, 0, 0, Math.PI * 2);
                 ctx.fill();
             }
             st.eggs.splice(i, 1);
@@ -3115,7 +3015,7 @@ function finishMiniGame(claimReward) {
             miniGameState.aimX = mx;
             miniGameState.aimY = my;
             if (miniGameState.lvlIdx === 0) {
-                const topHalf = my < cvs.height * 0.52;
+                const topHalf = my < cvs.height * 0.56;
                 const rightHalf = mx >= cvs.width * 0.5;
                 if (topHalf && !rightHalf) setCossackEggSlot(0);
                 else if (!topHalf && !rightHalf) setCossackEggSlot(1);
