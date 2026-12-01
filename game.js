@@ -831,8 +831,8 @@ let cameraY = 0;
 const GRAVITY = 0.65;
 
 // Збільшений розмір світу: довжина 3400px та 4 поверхи вгору!
-const LEVEL_WIDTH = 4100;
-const LEVEL_FINISH_X = 3900;
+const LEVEL_WIDTH = 7800;
+const LEVEL_FINISH_X = 7450;
 
 const BASE_PLAYER_W = 78;
 const BASE_PLAYER_H = 132;
@@ -936,29 +936,29 @@ const COSSACK_PLAT_CATALOG = [
 ];
 
 // Рівномірне масштабування платформ (1.35x) для просторіших ярусів
-const PLATFORM_SCALE = 1.35;
+const PLATFORM_SCALE = 2.70;
 
 function buildLevelPlatforms(lvl, groundY) {
     if (lvl.era !== 0) {
         const rawPlats = [
-            { x: 340,  y: groundY - 165, w: 260, h: 18 },
-            { x: 860,  y: groundY - 165, w: 300, h: 18 },
-            { x: 1520, y: groundY - 165, w: 280, h: 18 },
-            { x: 2150, y: groundY - 165, w: 300, h: 18 },
-            { x: 2780, y: groundY - 165, w: 320, h: 18 },
-            { x: 3360, y: groundY - 165, w: 310, h: 18 },
-            { x: 520,  y: groundY - 330, w: 280, h: 18 },
-            { x: 1280, y: groundY - 330, w: 320, h: 18 },
-            { x: 1980, y: groundY - 330, w: 290, h: 18 },
-            { x: 2620, y: groundY - 330, w: 300, h: 18 },
-            { x: 3220, y: groundY - 330, w: 320, h: 18 },
-            { x: 740,  y: groundY - 495, w: 300, h: 18 },
-            { x: 1780, y: groundY - 495, w: 340, h: 18 },
-            { x: 2420, y: groundY - 495, w: 310, h: 18 },
-            { x: 3040, y: groundY - 495, w: 330, h: 18 },
-            { x: 1060, y: groundY - 660, w: 340, h: 18 },
-            { x: 2280, y: groundY - 660, w: 420, h: 18 },
-            { x: 2920, y: groundY - 660, w: 380, h: 18 }
+            { x: 420,  y: groundY - 175, w: 260, h: 18 },
+            { x: 1420, y: groundY - 175, w: 300, h: 18 },
+            { x: 2560, y: groundY - 175, w: 280, h: 18 },
+            { x: 3680, y: groundY - 175, w: 300, h: 18 },
+            { x: 4840, y: groundY - 175, w: 320, h: 18 },
+            { x: 6040, y: groundY - 175, w: 310, h: 18 },
+            { x: 780,  y: groundY - 355, w: 280, h: 18 },
+            { x: 2120, y: groundY - 355, w: 320, h: 18 },
+            { x: 3360, y: groundY - 355, w: 290, h: 18 },
+            { x: 4540, y: groundY - 355, w: 300, h: 18 },
+            { x: 5740, y: groundY - 355, w: 320, h: 18 },
+            { x: 1180, y: groundY - 535, w: 300, h: 18 },
+            { x: 2980, y: groundY - 535, w: 340, h: 18 },
+            { x: 4180, y: groundY - 535, w: 310, h: 18 },
+            { x: 5420, y: groundY - 535, w: 330, h: 18 },
+            { x: 1760, y: groundY - 715, w: 340, h: 18 },
+            { x: 3880, y: groundY - 715, w: 420, h: 18 },
+            { x: 5220, y: groundY - 715, w: 380, h: 18 }
         ];
         return rawPlats.map(p => ({
             x: p.x,
@@ -968,16 +968,15 @@ function buildLevelPlatforms(lvl, groundY) {
         }));
     }
 
-    // На 1-му рівні залишаємо ТІЛЬКИ нижній ярус платформ зі стежкою (без верхніх поверхів)
+    // На 1-му рівні залишаємо ТІЛЬКИ нижній ярус платформ зі стежкою (збільшені пропорційно в 2 рази з проміжками між ними)
     if (lvl.era === 0 && currentLevelIdx === 0) {
         const lvl1Layout = [
-            { specIdx: 4, x: 250,  pathY: groundY - 142, w: 300 },
-            { specIdx: 0, x: 750,  pathY: groundY - 150, w: 420 },
-            { specIdx: 5, x: 1380, pathY: groundY - 142, w: 320 },
-            { specIdx: 1, x: 1890, pathY: groundY - 152, w: 430 },
-            { specIdx: 6, x: 2520, pathY: groundY - 142, w: 310 },
-            { specIdx: 2, x: 3000, pathY: groundY - 150, w: 430 },
-            { specIdx: 7, x: 3560, pathY: groundY - 140, w: 290 }
+            { specIdx: 4, x: 320,  pathY: groundY - 155, w: 300 },
+            { specIdx: 0, x: 1320, pathY: groundY - 165, w: 420 },
+            { specIdx: 5, x: 2660, pathY: groundY - 155, w: 320 },
+            { specIdx: 1, x: 3740, pathY: groundY - 168, w: 430 },
+            { specIdx: 6, x: 5100, pathY: groundY - 155, w: 310 },
+            { specIdx: 2, x: 6140, pathY: groundY - 165, w: 430 }
         ];
         return lvl1Layout.map(item => {
             const sp = COSSACK_PLAT_CATALOG[item.specIdx];
@@ -988,7 +987,7 @@ function buildLevelPlatforms(lvl, groundY) {
                 x: item.x,
                 y: item.pathY,
                 w: scaledW,
-                h: 22,
+                h: 28,
                 cossackSpriteKey: sp.key,
                 drawTop: item.pathY - walkOffset,
                 drawH: drawH
@@ -996,33 +995,33 @@ function buildLevelPlatforms(lvl, groundY) {
         });
     }
 
-    // Нова перебудова платформ 1-ї епохи (високі яруси, куди не дострибнути подвійним стрибком — потрібен канат або драбина)
+    // Платформи 1-ї епохи, збільшені пропорційно в 2 рази з чіткими проміжками між ними
     const layout = [
-        // 1-й поверх вгору (стежка на groundY - 155)
-        { specIdx: 4, x: 300,  pathY: groundY - 155, w: 280 },
-        { specIdx: 0, x: 820,  pathY: groundY - 155, w: 360 },
-        { specIdx: 5, x: 1490, pathY: groundY - 155, w: 300 },
-        { specIdx: 1, x: 2120, pathY: groundY - 155, w: 360 },
-        { specIdx: 2, x: 2760, pathY: groundY - 155, w: 360 },
-        { specIdx: 3, x: 3360, pathY: groundY - 155, w: 330 },
+        // 1-й поверх вгору
+        { specIdx: 4, x: 380,  pathY: groundY - 165, w: 280 },
+        { specIdx: 0, x: 1360, pathY: groundY - 165, w: 360 },
+        { specIdx: 5, x: 2620, pathY: groundY - 165, w: 300 },
+        { specIdx: 1, x: 3720, pathY: groundY - 165, w: 360 },
+        { specIdx: 2, x: 4960, pathY: groundY - 165, w: 360 },
+        { specIdx: 3, x: 6180, pathY: groundY - 165, w: 330 },
 
-        // 2-й поверх вгору (високий ярус на groundY - 395 — не дострибнути подвійним стрибком, лише по драбині/канату)
-        { specIdx: 6, x: 480,  pathY: groundY - 395, w: 310 },
-        { specIdx: 1, x: 1240, pathY: groundY - 395, w: 360 },
-        { specIdx: 7, x: 1950, pathY: groundY - 395, w: 300 },
-        { specIdx: 3, x: 2590, pathY: groundY - 395, w: 340 },
-        { specIdx: 0, x: 3200, pathY: groundY - 395, w: 350 },
+        // 2-й поверх вгору
+        { specIdx: 6, x: 740,  pathY: groundY - 415, w: 310 },
+        { specIdx: 1, x: 2040, pathY: groundY - 415, w: 360 },
+        { specIdx: 7, x: 3340, pathY: groundY - 415, w: 300 },
+        { specIdx: 3, x: 4520, pathY: groundY - 415, w: 340 },
+        { specIdx: 0, x: 5740, pathY: groundY - 415, w: 350 },
 
-        // 3-й поверх вгору (стежка на groundY - 565)
-        { specIdx: 2, x: 700,  pathY: groundY - 565, w: 350 },
-        { specIdx: 0, x: 1740, pathY: groundY - 565, w: 380 },
-        { specIdx: 5, x: 2400, pathY: groundY - 565, w: 330 },
-        { specIdx: 2, x: 3020, pathY: groundY - 565, w: 360 },
+        // 3-й поверх вгору
+        { specIdx: 2, x: 1120, pathY: groundY - 605, w: 350 },
+        { specIdx: 0, x: 2840, pathY: groundY - 605, w: 380 },
+        { specIdx: 5, x: 4160, pathY: groundY - 605, w: 330 },
+        { specIdx: 2, x: 5420, pathY: groundY - 605, w: 360 },
 
-        // 4-й поверх вгору (висока цитадель на groundY - 820 — лише по канату або драбині)
-        { specIdx: 3, x: 1020, pathY: groundY - 820, w: 380 },
-        { specIdx: 0, x: 2240, pathY: groundY - 820, w: 440 },
-        { specIdx: 1, x: 2900, pathY: groundY - 820, w: 400 }
+        // 4-й поверх вгору
+        { specIdx: 3, x: 1680, pathY: groundY - 860, w: 380 },
+        { specIdx: 0, x: 3780, pathY: groundY - 860, w: 440 },
+        { specIdx: 1, x: 5220, pathY: groundY - 860, w: 400 }
     ];
 
     return layout.map(item => {
@@ -1215,8 +1214,8 @@ function initLevel(levelIdx) {
         { x: platforms[5].x + Math.round(platforms[5].w * 0.62), y: platforms[5].y - 58, type: 'heart',   vx: 0, vy: 0, collected: false },
         // Пляшка горілки висить прямо над стежкою 4-ї платформи
         { x: platforms[3].x + Math.round(platforms[3].w * 0.50), y: platforms[3].y - 74, type: 'vodka',   vx: 0, vy: 0, collected: false },
-        // Алмаз міні-гри висить прямо над стежкою 7-ї платформи
-        { x: platforms[6].x + Math.round(platforms[6].w * 0.48), y: platforms[6].y - 68, type: 'diamond', vx: 0, vy: 0, collected: false }
+        // Портал міні-гри стоїть на стежці платформи
+        { x: platforms[2].x + Math.round(platforms[2].w * 0.48), y: platforms[2].y - 84, type: 'diamond', vx: 0, vy: 0, collected: false }
     ] : [
         { x: 430,  y: groundY - 210, type: 'knife',  vx: 0, vy: 0, collected: false },
         { x: 820,  y: groundY - 540, type: 'pistol', vx: 0, vy: 0, collected: false },
@@ -1484,11 +1483,13 @@ function update() {
             player.jumpsLeft = 2;
         }
 
-        // Колізія з платформами 4 поверхів
+        // Точний колайдер по краях платформ: як тільки ноги героя сходять за край платформи [plat.x, plat.x + plat.w], він падає вниз у проміжок між платформами
         for (let plat of platforms) {
+            const footLeft = player.x + player.w * 0.32;
+            const footRight = player.x + player.w * 0.68;
             if (player.vy >= 0 &&
-                player.x + player.w > plat.x + 6 && player.x < plat.x + plat.w - 6 &&
-                player.y + player.h >= plat.y && player.y + player.h - player.vy <= plat.y + 16) {
+                footRight >= plat.x && footLeft <= plat.x + plat.w &&
+                player.y + player.h >= plat.y && player.y + player.h - player.vy <= plat.y + 20) {
                 player.y = plat.y - player.h;
                 player.vy = 0;
                 player.jumpsLeft = 2;
@@ -1581,7 +1582,7 @@ function update() {
             }
         }
 
-        if (rectIntersect(player.x, player.y, player.w, player.h, item.x, item.y, 56, 68)) {
+        if (rectIntersect(player.x, player.y, player.w, player.h, item.x - 4, item.y - 6, 64, 78)) {
             item.collected = true;
             playSfx('pickup');
             if (item.type === 'heart') {
@@ -1924,15 +1925,7 @@ function drawWaistHighWheatField(ctx, startX, endX, groundY, heroH, nowSec) {
     ctx.fillStyle = "#2b190c";
     ctx.fillRect(0, groundY + 36, LEVEL_WIDTH, 120);
 
-    // Поле пшениці (по пояс герою) та хати (вищі за героя)
     const nowSec = performance.now() * 0.003;
-    const currentHeroH = (player && player.h) ? player.h : BASE_PLAYER_H;
-    drawWaistHighWheatField(ctx, 220, 1180, groundY, currentHeroH, nowSec);
-    drawWaistHighWheatField(ctx, 1650, 2650, groundY, currentHeroH, nowSec);
-
-    const lvlEra = (LEVELS[currentLevelIdx] && typeof LEVELS[currentLevelIdx].era === 'number') ? LEVELS[currentLevelIdx].era : 0;
-    drawHeroScaleHouse(ctx, 1220, groundY, currentHeroH, lvlEra);
-    drawHeroScaleHouse(ctx, 2720, groundY, currentHeroH, lvlEra);
 
     // Маки вздовж землі
     for (let sx = 40; sx < LEVEL_WIDTH - 100; sx += 180) {
@@ -2045,24 +2038,47 @@ function drawWaistHighWheatField(ctx, startX, endX, groundY, heroH, nowSec) {
             ctx.fillStyle = "#ffeb3b";
             ctx.fillText("Горілка", item.x - 2, item.y - 10);
         } else if (item.type === 'diamond') {
-            const pulse = Math.sin(performance.now() * 0.006) * 4;
+            const t = performance.now() * 0.004;
+            const pulse = Math.sin(t * 1.5) * 3;
             ctx.save();
-            ctx.translate(item.x + 24, item.y + 24 + pulse * 0.5);
-            ctx.fillStyle = "#00e5ff";
-            ctx.strokeStyle = "#ffffff";
-            ctx.lineWidth = 2;
+            ctx.translate(item.x + 28, item.y + 34);
+
+            // Зовнішнє сяйво порталу
+            const grad = ctx.createRadialGradient(0, 0, 6, 0, 0, 44 + pulse);
+            grad.addColorStop(0, "rgba(0, 229, 255, 0.95)");
+            grad.addColorStop(0.55, "rgba(124, 77, 255, 0.65)");
+            grad.addColorStop(1, "rgba(0, 229, 255, 0)");
+            ctx.fillStyle = grad;
             ctx.beginPath();
-            ctx.moveTo(0, -22);
-            ctx.lineTo(20, -4);
-            ctx.lineTo(0, 22);
-            ctx.lineTo(-20, -4);
-            ctx.closePath();
+            ctx.ellipse(0, 0, 36 + pulse, 50 + pulse, 0, 0, Math.PI * 2);
             ctx.fill();
-            ctx.stroke();
-            ctx.font = "bold 14px Oswald, Arial";
+
+            // Вихрові кільця порталу
+            for (let r = 0; r < 3; r++) {
+                ctx.save();
+                ctx.rotate(t * (r % 2 === 0 ? 1.4 : -1.8) + r);
+                ctx.strokeStyle = r === 0 ? "#ffd700" : (r === 1 ? "#00e5ff" : "#ffffff");
+                ctx.lineWidth = 3 - r * 0.5;
+                ctx.beginPath();
+                ctx.ellipse(0, 0, 22 - r * 4, 36 - r * 6, 0, 0.25, Math.PI * 1.75);
+                ctx.stroke();
+                ctx.restore();
+            }
+
+            // Ядро порталу
+            ctx.fillStyle = "#e0f7fa";
+            ctx.beginPath();
+            ctx.ellipse(0, 0, 9 + pulse * 0.4, 16 + pulse * 0.5, 0, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Підпис над порталом
+            ctx.font = "bold 15px Oswald, Arial";
             ctx.textAlign = "center";
             ctx.fillStyle = "#ffd700";
-            ctx.fillText("💎 МІНІ-ГРА", 0, -28);
+            ctx.strokeStyle = "#1a0f07";
+            ctx.lineWidth = 3;
+            ctx.strokeText("🌀 ПОРТАЛ МІНІ-ІГОР", 0, -48);
+            ctx.fillText("🌀 ПОРТАЛ МІНІ-ІГОР", 0, -48);
             ctx.restore();
         } else if (sprites[sprKey] && sprites[sprKey].loaded) {
             const itemDrawW = item.type === 'pistol' ? 66 : 54;
