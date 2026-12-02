@@ -1197,8 +1197,8 @@ function initLevel(levelIdx) {
 
     crates = lvl.flyingCar ? [] : (isLvl1OnlyBottom ? [
         { x: 220,  y: groundY - 58, w: 58, h: 58, hits: 0, maxHits: 2, reward: 'pistol', broken: false, vx: 0, vy: 0, hitCooldown: 0 },
-        { x: platforms[1].x + 90, y: platforms[1].y - 58, w: 58, h: 58, hits: 0, maxHits: 2, reward: 'heart',  broken: false, vx: 0, vy: 0, hitCooldown: 0 },
-        { x: platforms[3].x + 110, y: platforms[3].y - 58, w: 58, h: 58, hits: 0, maxHits: 2, reward: 'pistol', broken: false, vx: 0, vy: 0, hitCooldown: 0 }
+        { x: p1.x + 90, y: p1.y - 58, w: 58, h: 58, hits: 0, maxHits: 2, reward: 'heart',  broken: false, vx: 0, vy: 0, hitCooldown: 0 },
+        { x: p3.x + 110, y: p3.y - 58, w: 58, h: 58, hits: 0, maxHits: 2, reward: 'pistol', broken: false, vx: 0, vy: 0, hitCooldown: 0 }
     ] : [
         { x: 270,  y: groundY - 58,  w: 58, h: 58, hits: 0, maxHits: 2, reward: 'pistol', broken: false, vx: 0, vy: 0, hitCooldown: 0 },
         { x: 1380, y: (lvl.era === 0 ? groundY - 453 : groundY - 388), w: 58, h: 58, hits: 0, maxHits: 2, reward: 'heart',  broken: false, vx: 0, vy: 0, hitCooldown: 0 },
@@ -1213,17 +1213,20 @@ function initLevel(levelIdx) {
 
     enemies = buildSixEnemiesForLevel(lvl, groundY, platforms);
 
-    // Бонуси + 1 ПЛЯШКА ГОРІЛКИ НА КОЖНОМУ РІВНІ (на 1-му рівні прив'язані до стежок нижніх платформ)
+    const platAt = (idx) => platforms.length ? platforms[idx % platforms.length] : { x: 400, y: groundY - 150, w: 300 };
+    const p0 = platAt(0), p1 = platAt(1), p2 = platAt(2), p3 = platAt(3), p4 = platAt(4);
+
+    // Бонуси + 1 ПЛЯШКА ГОРІЛКИ НА КОЖНОМУ РІВНІ (на 1-му рівні прив'язані до платформ 1-го рівня)
     items = isLvl1OnlyBottom ? [
-        { x: platforms[0].x + Math.round(platforms[0].w * 0.45), y: platforms[0].y - 58, type: 'knife',   vx: 0, vy: 0, collected: false },
-        { x: platforms[1].x + Math.round(platforms[1].w * 0.65), y: platforms[1].y - 58, type: 'pistol',  vx: 0, vy: 0, collected: false },
-        { x: platforms[2].x + Math.round(platforms[2].w * 0.48), y: platforms[2].y - 58, type: 'heart',   vx: 0, vy: 0, collected: false },
-        { x: platforms[4].x + Math.round(platforms[4].w * 0.45), y: platforms[4].y - 58, type: 'knife',   vx: 0, vy: 0, collected: false },
-        { x: platforms[5].x + Math.round(platforms[5].w * 0.62), y: platforms[5].y - 58, type: 'heart',   vx: 0, vy: 0, collected: false },
-        // Пляшка горілки висить прямо над стежкою 4-ї платформи
-        { x: platforms[3].x + Math.round(platforms[3].w * 0.50), y: platforms[3].y - 74, type: 'vodka',   vx: 0, vy: 0, collected: false },
-        // Алмаз міні-гри висить прямо над стежкою 7-ї платформи
-        { x: platforms[6].x + Math.round(platforms[6].w * 0.48), y: platforms[6].y - 68, type: 'diamond', vx: 0, vy: 0, collected: false }
+        { x: p0.x + Math.round(p0.w * 0.45), y: p0.y - 58, type: 'knife',   vx: 0, vy: 0, collected: false },
+        { x: p1.x + Math.round(p1.w * 0.65), y: p1.y - 58, type: 'pistol',  vx: 0, vy: 0, collected: false },
+        { x: p2.x + Math.round(p2.w * 0.48), y: p2.y - 58, type: 'heart',   vx: 0, vy: 0, collected: false },
+        { x: p4.x + Math.round(p4.w * 0.45), y: p4.y - 58, type: 'knife',   vx: 0, vy: 0, collected: false },
+        { x: p1.x + Math.round(p1.w * 0.30), y: p1.y - 58, type: 'heart',   vx: 0, vy: 0, collected: false },
+        // Пляшка горілки висить прямо над 4-ю платформою
+        { x: p3.x + Math.round(p3.w * 0.50), y: p3.y - 74, type: 'vodka',   vx: 0, vy: 0, collected: false },
+        // Алмаз міні-гри висить прямо над останньою платформою
+        { x: p4.x + Math.round(p4.w * 0.72), y: p4.y - 68, type: 'diamond', vx: 0, vy: 0, collected: false }
     ] : [
         { x: 430,  y: groundY - 210, type: 'knife',  vx: 0, vy: 0, collected: false },
         { x: 820,  y: groundY - 540, type: 'pistol', vx: 0, vy: 0, collected: false },
@@ -1254,10 +1257,11 @@ function startLevel(levelIdx) {
 }
 
 function closeHistory() {
-    ensureAudioUnlocked();
-    ensureBgVideosPlaying();
-    document.getElementById('history-modal').classList.add('hidden');
-    playEraMusic(LEVELS[currentLevelIdx].era, currentLevelIdx);
+    try { ensureAudioUnlocked(); } catch (_) {}
+    try { ensureBgVideosPlaying(); } catch (_) {}
+    const histModal = document.getElementById('history-modal');
+    if (histModal) histModal.classList.add('hidden');
+    try { playEraMusic(LEVELS[currentLevelIdx].era, currentLevelIdx); } catch (_) {}
     gameRunning = true;
     requestAnimationFrame(gameLoop);
 }
