@@ -980,14 +980,14 @@ function buildLevelPlatforms(lvl, groundY) {
 
     const ERA1_PLAT_BOOST = 1.32;
 
-    // Рівень 1 (1-ша епоха): трохи більші платформи з дистанціями на 1 та 2 стрибки
+    // Рівень 1 (1-ша епоха): широка/довша дистанція між збільшеними платформами
     if (lvl.era === 0 && currentLevelIdx === 0) {
         const lvl1Layout = [
             { specIdx: 4, x: 240,  pathY: groundY - 142, w: 345 },
-            { specIdx: 0, x: 845,  pathY: groundY - 150, w: 485 },
-            { specIdx: 5, x: 1665, pathY: groundY - 142, w: 370 },
-            { specIdx: 1, x: 2305, pathY: groundY - 152, w: 495 },
-            { specIdx: 6, x: 3155, pathY: groundY - 142, w: 360 }
+            { specIdx: 0, x: 1220, pathY: groundY - 150, w: 485 },
+            { specIdx: 5, x: 2520, pathY: groundY - 142, w: 370 },
+            { specIdx: 1, x: 3560, pathY: groundY - 152, w: 495 },
+            { specIdx: 6, x: 4860, pathY: groundY - 142, w: 360 }
         ];
         return lvl1Layout.map(item => {
             const sp = COSSACK_PLAT_CATALOG[item.specIdx];
@@ -1006,30 +1006,30 @@ function buildLevelPlatforms(lvl, groundY) {
         });
     }
 
-    // Рівні 2–4 (1-ша епоха): збільшені платформи з кроком відстані на 1 стрибок та на 2 стрибки
+    // Рівні 2–4 (1-ша епоха): збільшені платформи з ширшими проміжками між ними
     const layout = [
         // Нижній ярус платформ (groundY - 155)
         { specIdx: 4, x: 260,  pathY: groundY - 155, w: 330 },
-        { specIdx: 0, x: 855,  pathY: groundY - 155, w: 420 },
-        { specIdx: 5, x: 1685, pathY: groundY - 155, w: 350 },
-        { specIdx: 1, x: 2350, pathY: groundY - 155, w: 420 },
-        { specIdx: 2, x: 3165, pathY: groundY - 155, w: 415 },
+        { specIdx: 0, x: 1200, pathY: groundY - 155, w: 420 },
+        { specIdx: 5, x: 2380, pathY: groundY - 155, w: 350 },
+        { specIdx: 1, x: 3360, pathY: groundY - 155, w: 420 },
+        { specIdx: 2, x: 4540, pathY: groundY - 155, w: 415 },
 
         // Другий ярус (groundY - 395)
-        { specIdx: 6, x: 460,  pathY: groundY - 395, w: 360 },
-        { specIdx: 1, x: 1265, pathY: groundY - 395, w: 420 },
-        { specIdx: 7, x: 2095, pathY: groundY - 395, w: 350 },
-        { specIdx: 3, x: 2775, pathY: groundY - 395, w: 405 },
+        { specIdx: 6, x: 480,  pathY: groundY - 395, w: 360 },
+        { specIdx: 1, x: 1620, pathY: groundY - 395, w: 420 },
+        { specIdx: 7, x: 2820, pathY: groundY - 395, w: 350 },
+        { specIdx: 3, x: 3860, pathY: groundY - 395, w: 405 },
 
         // Третій ярус (groundY - 565)
-        { specIdx: 2, x: 680,  pathY: groundY - 565, w: 405 },
-        { specIdx: 0, x: 1665, pathY: groundY - 565, w: 440 },
-        { specIdx: 5, x: 2525, pathY: groundY - 565, w: 385 },
+        { specIdx: 2, x: 760,  pathY: groundY - 565, w: 405 },
+        { specIdx: 0, x: 2080, pathY: groundY - 565, w: 440 },
+        { specIdx: 5, x: 3360, pathY: groundY - 565, w: 385 },
 
         // Верхній ярус (groundY - 820)
-        { specIdx: 3, x: 980,  pathY: groundY - 820, w: 440 },
-        { specIdx: 0, x: 2210, pathY: groundY - 820, w: 505 },
-        { specIdx: 1, x: 3040, pathY: groundY - 820, w: 460 }
+        { specIdx: 3, x: 1120, pathY: groundY - 820, w: 440 },
+        { specIdx: 0, x: 2620, pathY: groundY - 820, w: 505 },
+        { specIdx: 1, x: 4060, pathY: groundY - 820, w: 460 }
     ];
 
     return layout.map(item => {
@@ -1813,12 +1813,19 @@ function drawBackground() {
         drawSeamlessBg(bridgeSrc, cameraX * 0.25, canvas.width, canvas.height);
         ctx.fillStyle = "rgba(10, 15, 25, 0.16)";
         ctx.fillRect(0, 0, canvas.width, canvas.height);
-    } else if (lvl.sceneType === 'cossack_sich' && ((bgSichVideo && bgSichVideo.ready && bgSichVideo.readyState >= 2) || (sprites.bg_sich && sprites.bg_sich.loaded))) {
-        if (bgSichVideo && bgSichVideo.ready && bgSichVideo.readyState >= 2) {
-            ensureBgVideosPlaying();
-            drawSeamlessBg(bgSichVideo, cameraX * 0.25, canvas.width, canvas.height);
-        } else {
+    } else if (lvl.sceneType === 'cossack_sich') {
+        ensureBgVideosPlaying();
+        if (sprites.bg_sich && sprites.bg_sich.loaded) {
             drawSeamlessBg(sprites.bg_sich, cameraX * 0.25, canvas.width, canvas.height);
+        } else {
+            const skyGrad = ctx.createLinearGradient(0, 0, 0, canvas.height);
+            skyGrad.addColorStop(0, lvl.sky[0]);
+            skyGrad.addColorStop(1, lvl.sky[1]);
+            ctx.fillStyle = skyGrad;
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+        }
+        if (bgSichVideo && bgSichVideo.ready && bgSichVideo.readyState >= 3 && bgSichVideo.videoWidth > 0 && !bgSichVideo.paused) {
+            drawSeamlessBg(bgSichVideo, cameraX * 0.25, canvas.width, canvas.height);
         }
     } else if ((bgVillageVideo && bgVillageVideo.ready && bgVillageVideo.readyState >= 2) || (sprites.bg_village && sprites.bg_village.loaded)) {
         if (bgVillageVideo && bgVillageVideo.ready && bgVillageVideo.readyState >= 2) {
