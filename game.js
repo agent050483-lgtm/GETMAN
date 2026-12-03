@@ -1626,44 +1626,181 @@ function update() {
                 playSfx('vodka');
                 player.drunkTimer = 600;
                 spawnParticles(item.x + 15, item.y + 15, "#00e5ff", 22);
-        } else if (item.type === 'diamond') {
-            const t = performance.now() * 0.005;
-            const pulse = Math.sin(t * 1.4) * 3;
-            ctx.save();
-            ctx.translate(item.x + 24, item.y + 20 + pulse * 0.4);
+            } else if (item.type === 'diamond') {
+                spawnParticles(item.x + 16, item.y + 16, "#00e5ff", 28);
+                updateHUD();
+                startMiniGameForLevel(currentLevelIdx);
+                return;
+            } else {
+                spawnParticles(item.x, item.y, "#ffd700", 12);
+            }
+            updateHUD();
+        }
+    }
 
-            const grad = ctx.createRadialGradient(0, 0, 4, 0, 0, 32 + pulse);
-            grad.addColorStop(0, "rgba(224, 247, 250, 0.95)");
-            grad.addColorStop(0.5, "rgba(0, 229, 255, 0.75)");
-            grad.addColorStop(0.85, "rgba(124, 77, 255, 0.45)");
-            grad.addColorStop(1, "rgba(0, 229, 255, 0)");
-            ctx.fillStyle = grad;
-            ctx.beginPath();
-            ctx.ellipse(0, 0, 26 + pulse * 0.6, 36 + pulse, 0, 0, Math.PI * 2);
-            ctx.fill();
+    for (let i = projectiles.length - 1; i >= 0; i--) {
+        let p = projectiles[i];
+        p.x += p.vx;
+        p.y += p.vy;
+        if (p.type === 'knife' && !player.flyingCar) p.vy += 0.14;
 
-            ctx.strokeStyle = "#00e5ff";
-            ctx.lineWidth = 3;
-            ctx.beginPath();
-            ctx.ellipse(0, 0, 19, 29, Math.sin(t) * 0.25, 0, Math.PI * 2);
-            ctx.stroke();
+        let hitSomething = false;
+        for (let en of enemies) {
+            if (!en.defeated && en.hp > 0 && rectIntersect(p.x, p.y, 18, 12, en.x, en.y, en.w, en.h)) {
+                en.hp -= p.damage;
+                playSfx('enemy_hit');
+                spawnParticles(en.x + en.w / 2, en.y + en.h * 0.35, "#ff0000", 12);
+                if (en.hp <= 0 && !en.defeated) {
+                    en.defeated = true;
+                    onEnemyDefeated(en);
+                }
+                hitSomething = true;
+                break;
+            }
+        }
+        if (hitSomething || p.x < 0 || p.x > LEVEL_WIDTH) projectiles.splice(i, 1);
+    }
 
-            ctx.strokeStyle = "#b388ff";
-            ctx.lineWidth = 2;
-            ctx.beginPath();
-            ctx.ellipse(0, 0, 12, 20, -t * 1.2, 0, Math.PI * 2);
-            ctx.stroke();
+    if (player.invulnTimer > 0) player.invulnTimer--;
+    if (Math.abs(player.vx) > 0.35 && player.jumpsLeft === 2 && !player.onClimbable) {
+        player.walkAnimTimer++;
+    } else {
+        player.walkAnimTimer = 0;
+    }
 
-            ctx.fillStyle = "#ffffff";
-            ctx.beginPath();
-            ctx.ellipse(0, 0, 5 + Math.sin(t * 2) * 1.5, 9 + Math.cos(t * 2) * 2, 0, 0, Math.PI * 2);
-            ctx.fill();
+    if (player.attackTimer > 0) player.attackTimer--;
 
-            ctx.font = "bold 14px Oswald, Arial";
-            ctx.textAlign = "center";
-            ctx.fillStyle = "#ffd700";
-            ctx.fillText("🌀 ПОРТАЛ", 0, -40);
-            ctx.restore();
+    const nowSec = performance.now() * 0.003;
+    for (let en of enemies) {
+        if (en.defeated || en.hp <= 0) continue;
+        en.animPhase = (en.animPhase || 0) + 0.14;
+        const distX = (player.x + player.w / 2) - (en.x + en.w / 2);
+        const distY = Math.abs((player.y + player.h / 2) - (en.y + en.h / 2));
+        const isStreltsy = (en.spriteKey === 'enemy_b1_6');
+        const isNearPlayer = isStreltsy && Math.abs(distX) <= 135 && distY <= 95;
+        if (isNearPlayer) {
+            en.facingDir = distX >= 0 ? 1 : -1;
+            en.axeSwingTimer = (en.axeSwingTimer || 0) + 1;
+            en.x += en.vx * 0.35;
+        } else {
+            en.facingDir = en.vx < 0 ? -1 : 1;
+            en.axeSwingTimer = 0;
+            en.walkAnimTimer = (en.walkAnimTimer || 0) + 1;
+            en.x += en.vx;
+        }
+        if (en.x > en.startX + en.range) {
+            en.x = en.startX + en.range;
+            en.vx = -Math.abs(en.vx);
+        } else if (en.x < en.startX) {
+            en.x = en.startX;
+            en.vx = Math.abs(en.vx);
+        }
+        if (en.flying) {
+            en.y = en.baseY + Math.sin(nowSec * 2.1 + en.startX) * 18;
+        } else {
+            let floorY = groundY;
+            for (let plat of platforms) {
+                const footCenterX = en.x + en.w * 0.5;
+                if (footCenterX >= plat.x && footCenterX <= plat.x + plat.w && plat.y >= en.y + en.h * 0.5) {
+                    if (plat.y < floorY) floorY = plat.y;
+                }
+            }
+            en.vy = (en.vy || 0) + GRAVITY;
+            en.y += en.vy;
+            if (en.y + en.h >= floorY) {
+                en.y = floorY - en.h;
+                en.vy = 0;
+            }
+        }
+
+        if (player.invulnTimer === 0 &&
+            rectIntersect(player.x + 8, player.y + 8, player.w - 16, player.h - 14, en.x + 8, en.y + 8, en.w - 16, en.h - 14)) {
+            player.hp--;
+            player.invulnTimer = 60;
+            playSfx('enemy_hit');
+            if (!player.flyingCar) player.vy = -7;
+            updateHUD();
+            if (player.hp <= 0) {
+                endLevel(false);
+                return;
+            }
+        }
+    }
+
+    for (let i = particles.length - 1; i >= 0; i--) {
+        particles[i].x += particles[i].vx;
+        particles[i].y += particles[i].vy;
+        particles[i].life--;
+        if (particles[i].life <= 0) particles.splice(i, 1);
+    }
+
+    // КАМЕРА ПЛАВНО РУХАЄТЬСЯ ЗА ГЕРОЄМ ПО X ТА ПО Y (З ЛЕГКИМ ВІДДАЛЕННЯМ ДЛЯ БІЛЬШОГО ОГЛЯДУ РІВНЯ)
+    const CAMERA_ZOOM = 0.86;
+    const viewW = canvas.width / CAMERA_ZOOM;
+    const viewH = canvas.height / CAMERA_ZOOM;
+    const maxCamX = Math.max(0, LEVEL_WIDTH - viewW);
+    const maxCamY = Math.max(0, (groundY + 52) - viewH);
+
+    const targetCamX = Math.max(0, Math.min(maxCamX, player.x + player.w / 2 - viewW * 0.35));
+    const targetCamY = Math.max(0, Math.min(maxCamY, player.y + player.h / 2 - viewH * 0.58));
+
+    cameraX += (targetCamX - cameraX) * 0.16;
+    cameraY += (targetCamY - cameraY) * 0.16;
+
+    if (player.x >= LEVEL_FINISH_X) {
+        endLevel(true);
+    }
+}
+
+function endLevel(victory) {
+    gameRunning = false;
+    stopBgm();
+    if (!victory) {
+        playSfx('defeat');
+    }
+    const lvl = LEVELS[currentLevelIdx];
+    document.getElementById('end-title').innerText = victory ? "🏆 Рівень пройдено! Слава Україні!" : "💀 Тебе перемогли! Спробуй ще раз!";
+    document.getElementById('end-text').innerText = victory
+        ? `Ви успішно пройшли "${lvl.name}"! Шаблі про волю — рабів до раю не пускають!`
+        : `Тебе перемогли на рівні "${lvl.name}". Спробуйте ще раз!`;
+    document.getElementById('next-level-btn').classList.toggle('hidden', !victory);
+    document.getElementById('end-modal').classList.remove('hidden');
+}
+
+function updateHUD() {
+    const lvl = LEVELS[currentLevelIdx];
+    const hulkTag = player.scale >= 1.44 ? " (ХАЛК!)" : (player.scale > 1.05 ? ` (${player.scale.toFixed(1)}x)` : "");
+    document.getElementById('hp-bar').innerText = "❤️".repeat(Math.max(0, player.hp)) + hulkTag;
+    const lvlEl = document.getElementById('level-label'); if (lvlEl) lvlEl.innerText = lvl.shortTitle;
+    const coinEl = document.getElementById('coin-count');
+    if (coinEl) coinEl.innerText = `${player.coins || 0}`;
+    document.getElementById('knife-count').innerText = `${player.knives}`;
+    document.getElementById('pistol-ammo').innerText = `${player.pistolAmmo}`;
+}
+
+function drawPoppy(ctx, x, y, sway) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(sway);
+    ctx.strokeStyle = "#2e7d32";
+    ctx.lineWidth = 2.2;
+    ctx.beginPath();
+    ctx.moveTo(0, 0);
+    ctx.lineTo(0, -14);
+    ctx.stroke();
+
+    ctx.fillStyle = "#e51c23";
+    ctx.beginPath();
+    ctx.arc(-3, -15, 4.2, 0, Math.PI * 2);
+    ctx.arc(3, -15, 4.2, 0, Math.PI * 2);
+    ctx.arc(0, -18, 4.2, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.fillStyle = "#1b1b1b";
+    ctx.beginPath();
+    ctx.arc(0, -15, 2.1, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
 }
 
 function drawSeamlessBg(src, scrollDist, bgW, bgH) {
@@ -2291,20 +2428,20 @@ const mgInput = { left: false, right: false, up: false, down: false, action: fal
 
 const MINI_GAME_META = [
     // 1 епоха (0..3) — 1-ша міні-гра: Козак ловить яйця по центру екрана (чорно-білий гаджет)
-    { id: 0, title: "🌀 Рівень 1: Козак ловить яйця", hint: "Кнопки ◀/▲/▼/▶ або клавіші — ставай козаком у 4 позиції по центру. За кожне спіймане яйце +1 монетка!" },
-    { id: 1, title: "🌀 Рівень 2: Похід Маріо-козака", hint: "◀/▶ — рух, ▲ / Пробіл / Дія — стрибок через перешкоди та збір монет!" },
-    { id: 2, title: "🌀 Рівень 3: Прорив крізь стрій", hint: "◀/▶/▲/▼ — рух у всі боки крізь перешкоди та збір монеток!" },
-    { id: 3, title: "🌀 Рівень 4: Козацький тетріс", hint: "◀/▶ — зсув фігури, ▲ / Дія — поворот, ▼ — прискорення падіння!" },
+    { id: 0, title: "💎 Рівень 1: Козак ловить яйця", hint: "Кнопки ◀/▲/▼/▶ або клавіші — ставай козаком у 4 позиції по центру. За кожне спіймане яйце +1 монетка!" },
+    { id: 1, title: "💎 Рівень 2: Похід Маріо-козака", hint: "◀/▶ — рух, ▲ / Пробіл / Дія — стрибок через перешкоди та збір монет!" },
+    { id: 2, title: "💎 Рівень 3: Прорив крізь стрій", hint: "◀/▶/▲/▼ — рух у всі боки крізь перешкоди та збір монеток!" },
+    { id: 3, title: "💎 Рівень 4: Козацький тетріс", hint: "◀/▶ — зсув фігури, ▲ / Дія — поворот, ▼ — прискорення падіння!" },
     // 2 епоха (4..7)
-    { id: 4, title: "🌀 Рівень 5: Перископ — Крейсер «Москва»", hint: "◀/▶/▲/▼ або миша — приціл у перископі. Пробіл / Клік / Дія — залп!" },
-    { id: 5, title: "🌀 Рівень 6: Контра 8-біт", hint: "◀/▶/▲/▼ — рух бійця, Пробіл / Клік / Дія — 8-бітний постріл!" },
-    { id: 6, title: "🌀 Рівень 7: Снайперський рубіж", hint: "Наводь приціл (◀/▶/▲/▼ або миша) та тисни Пробіл / Клік / Дія!" },
-    { id: 7, title: "🌀 Рівень 8: Арканоїд Перемоги", hint: "◀/▶ або миша — рух платформи, відбивай снаряд по блоках мосту!" },
+    { id: 4, title: "💎 Рівень 5: Перископ — Крейсер «Москва»", hint: "◀/▶/▲/▼ або миша — приціл у перископі. Пробіл / Клік / Дія — залп!" },
+    { id: 5, title: "💎 Рівень 6: Контра 8-біт", hint: "◀/▶/▲/▼ — рух бійця, Пробіл / Клік / Дія — 8-бітний постріл!" },
+    { id: 6, title: "💎 Рівень 7: Снайперський рубіж", hint: "Наводь приціл (◀/▶/▲/▼ або миша) та тисни Пробіл / Клік / Дія!" },
+    { id: 7, title: "💎 Рівень 8: Арканоїд Перемоги", hint: "◀/▶ або миша — рух платформи, відбивай снаряд по блоках мосту!" },
     // 3 епоха (8..11)
-    { id: 8, title: "🌀 Рівень 9: Крейзі Таксі Майбутнього", hint: "◀/▶/▲/▼ — кермуй таксі, забирай пасажирів і збирай монетки!" },
-    { id: 9, title: "🌀 Рівень 10: Біткоїн-автомати", hint: "Тисни Пробіл / Клік / «Дія» або будь-яку кнопку, щоб крутити барабани та вибивати монети!" },
-    { id: 10, title: "🌀 Рівень 11: Ранер на літаючому авто", hint: "▲/▼/◀/▶ — керування польотом, облітай перешкоди та збирай монетки!" },
-    { id: 11, title: "🌀 Рівень 12: Пошук артефактів майбутнього", hint: "Клікай, наводь курсор або рухай приціл ◀/▶/▲/▼ до артефактів!" }
+    { id: 8, title: "💎 Рівень 9: Крейзі Таксі Майбутнього", hint: "◀/▶/▲/▼ — кермуй таксі, забирай пасажирів і збирай монетки!" },
+    { id: 9, title: "💎 Рівень 10: Біткоїн-автомати", hint: "Тисни Пробіл / Клік / «Дія» або будь-яку кнопку, щоб крутити барабани та вибивати монети!" },
+    { id: 10, title: "💎 Рівень 11: Ранер на літаючому авто", hint: "▲/▼/◀/▶ — керування польотом, облітай перешкоди та збирай монетки!" },
+    { id: 11, title: "💎 Рівень 12: Пошук артефактів майбутнього", hint: "Клікай, наводь курсор або рухай приціл ◀/▶/▲/▼ до артефактів!" }
 ];
 
 const TETROMINOES_MG = [
