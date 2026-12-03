@@ -1170,8 +1170,6 @@ function initLevel(levelIdx) {
     platforms = buildLevelPlatforms(lvl, groundY);
 
     const isLvl1OnlyBottom = (lvl.era === 0 && levelIdx === 0);
-    const platAt = (idx) => platforms.length ? platforms[idx % platforms.length] : { x: 400, y: groundY - 150, w: 300 };
-    const p0 = platAt(0), p1 = platAt(1), p2 = platAt(2), p3 = platAt(3), p4 = platAt(4);
 
     ladders = (lvl.flyingCar || isLvl1OnlyBottom) ? [] : (lvl.era === 0 ? [
         { x: 550,  y: groundY - 395, w: 54, h: 395 },
@@ -1214,6 +1212,9 @@ function initLevel(levelIdx) {
     ];
 
     enemies = buildSixEnemiesForLevel(lvl, groundY, platforms);
+
+    const platAt = (idx) => platforms.length ? platforms[idx % platforms.length] : { x: 400, y: groundY - 150, w: 300 };
+    const p0 = platAt(0), p1 = platAt(1), p2 = platAt(2), p3 = platAt(3), p4 = platAt(4);
 
     // Бонуси + 1 ПЛЯШКА ГОРІЛКИ НА КОЖНОМУ РІВНІ (на 1-му рівні прив'язані до платформ 1-го рівня)
     items = isLvl1OnlyBottom ? [
