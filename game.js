@@ -841,8 +841,8 @@ let cameraY = 0;
 const GRAVITY = 0.65;
 
 // Збільшений розмір світу: довжина 3400px та 4 поверхи вгору!
-const LEVEL_WIDTH = 5500;
-const LEVEL_FINISH_X = 5280;
+const LEVEL_WIDTH = 4100;
+const LEVEL_FINISH_X = 3900;
 
 const BASE_PLAYER_W = 78;
 const BASE_PLAYER_H = 132;
@@ -980,24 +980,14 @@ function buildLevelPlatforms(lvl, groundY) {
 
     const ERA1_PLAT_BOOST = 1.32;
 
-    // Рівень 1 (1-ша епоха): нижній ярус + кілька ярусів вгору (2-й і 3-й поверхи) з великими платформами
+    // Рівень 1 (1-ша епоха): широка/довша дистанція між збільшеними платформами
     if (lvl.era === 0 && currentLevelIdx === 0) {
         const lvl1Layout = [
-            // 1-й ярус (нижній)
-            { specIdx: 4, x: 240,  pathY: groundY - 150, w: 345 },
-            { specIdx: 0, x: 1220, pathY: groundY - 155, w: 485 },
-            { specIdx: 5, x: 2520, pathY: groundY - 150, w: 370 },
-            { specIdx: 1, x: 3560, pathY: groundY - 155, w: 495 },
-            { specIdx: 6, x: 4680, pathY: groundY - 150, w: 360 },
-            // 2-й ярус вгору
-            { specIdx: 2, x: 640,  pathY: groundY - 340, w: 390 },
-            { specIdx: 3, x: 1860, pathY: groundY - 350, w: 430 },
-            { specIdx: 0, x: 3060, pathY: groundY - 345, w: 410 },
-            { specIdx: 7, x: 4180, pathY: groundY - 340, w: 370 },
-            // 3-й ярус вгору (високі оглядові майданчики з міні-грою козака та яйцями)
-            { specIdx: 1, x: 1180, pathY: groundY - 535, w: 440 },
-            { specIdx: 2, x: 2460, pathY: groundY - 545, w: 450 },
-            { specIdx: 3, x: 3680, pathY: groundY - 535, w: 420 }
+            { specIdx: 4, x: 240,  pathY: groundY - 142, w: 345 },
+            { specIdx: 0, x: 1220, pathY: groundY - 150, w: 485 },
+            { specIdx: 5, x: 2520, pathY: groundY - 142, w: 370 },
+            { specIdx: 1, x: 3560, pathY: groundY - 152, w: 495 },
+            { specIdx: 6, x: 4860, pathY: groundY - 142, w: 360 }
         ];
         return lvl1Layout.map(item => {
             const sp = COSSACK_PLAT_CATALOG[item.specIdx];
@@ -1064,15 +1054,15 @@ function buildSixEnemiesForLevel(lvl, groundY, levelPlatforms) {
     const pool = ERA_ENEMY_TYPES[lvl.era] || ERA_ENEMY_TYPES[0];
     const placements = (lvl.era === 0 && currentLevelIdx === 0) ? [
         { platIdx: null, x: 520,  range: 180 }, // Земля
-        { platIdx: 0,    x: 340,  range: 220 }, // 1-й ярус, платформа 1
-        { platIdx: 5,    x: 760,  range: 260 }, // 2-й ярус, платформа 1
-        { platIdx: 1,    x: 1360, range: 320 }, // 1-й ярус, платформа 2
-        { platIdx: 9,    x: 1320, range: 280 }, // 3-й ярус, платформа 1
-        { platIdx: 6,    x: 1980, range: 280 }, // 2-й ярус (біля алмаза міні-гри)
-        { platIdx: 2,    x: 2640, range: 240 }, // 1-й ярус, платформа 3
-        { platIdx: 10,   x: 2600, range: 280 }, // 3-й ярус, платформа 2
-        { platIdx: 3,    x: 3720, range: 320 }, // 1-й ярус, платформа 4
-        { platIdx: null, x: 4520, range: 220 }  // Земля перед фінішем
+        { platIdx: 0,    x: 330,  range: 220 }, // Нижня платформа 1
+        { platIdx: 1,    x: 840,  range: 320 }, // Нижня платформа 2
+        { platIdx: null, x: 1240, range: 180 }, // Земля
+        { platIdx: 2,    x: 1460, range: 240 }, // Нижня платформа 3
+        { platIdx: 3,    x: 1980, range: 340 }, // Нижня платформа 4
+        { platIdx: null, x: 2380, range: 190 }, // Земля
+        { platIdx: 4,    x: 2600, range: 230 }, // Нижня платформа 5
+        { platIdx: 5,    x: 3090, range: 340 }, // Нижня платформа 6
+        { platIdx: null, x: 3480, range: 180 }  // Земля перед фінішем
     ] : [
         { platIdx: null, x: 560,  range: 200 }, // Земля (groundY)
         { platIdx: 1,    x: 920,  range: 180 }, // Платформа 1-го поверху
@@ -1183,12 +1173,7 @@ function initLevel(levelIdx) {
     const platAt = (idx) => platforms.length ? platforms[idx % platforms.length] : { x: 400, y: groundY - 150, w: 300 };
     const p0 = platAt(0), p1 = platAt(1), p2 = platAt(2), p3 = platAt(3), p4 = platAt(4);
 
-    ladders = lvl.flyingCar ? [] : (isLvl1OnlyBottom ? [
-        { x: 760,  y: groundY - 340, w: 54, h: 340 },
-        { x: 2020, y: groundY - 350, w: 54, h: 195 },
-        { x: 2660, y: groundY - 545, w: 54, h: 395 },
-        { x: 4320, y: groundY - 340, w: 54, h: 340 }
-    ] : (lvl.era === 0 ? [
+    ladders = (lvl.flyingCar || isLvl1OnlyBottom) ? [] : (lvl.era === 0 ? [
         { x: 550,  y: groundY - 395, w: 54, h: 395 },
         { x: 1480, y: groundY - 395, w: 54, h: 240 },
         { x: 2040, y: groundY - 565, w: 54, h: 410 },
@@ -1199,13 +1184,9 @@ function initLevel(levelIdx) {
         { x: 1560, y: groundY - 330, w: 54, h: 165 },
         { x: 2040, y: groundY - 495, w: 54, h: 330 },
         { x: 2860, y: groundY - 330, w: 54, h: 330 }
-    ]));
+    ]);
 
-    ropes = lvl.flyingCar ? [] : (isLvl1OnlyBottom ? [
-        { x: 1380, y: groundY - 535, h: 380 },
-        { x: 3260, y: groundY - 345, h: 345 },
-        { x: 3880, y: groundY - 535, h: 380 }
-    ] : (lvl.era === 0 ? [
+    ropes = (lvl.flyingCar || isLvl1OnlyBottom) ? [] : (lvl.era === 0 ? [
         { x: 930,  y: groundY - 565, h: 410 },
         { x: 1260, y: groundY - 820, h: 425 },
         { x: 2480, y: groundY - 820, h: 425 },
@@ -1214,7 +1195,7 @@ function initLevel(levelIdx) {
         { x: 940,  y: groundY - 495, h: 330 },
         { x: 1220, y: groundY - 660, h: 330 },
         { x: 2480, y: groundY - 660, h: 330 }
-    ]));
+    ]);
 
     crates = lvl.flyingCar ? [] : (isLvl1OnlyBottom ? [
         { x: 220,  y: groundY - 58, w: 58, h: 58, hits: 0, maxHits: 2, reward: 'pistol', broken: false, vx: 0, vy: 0, hitCooldown: 0 },
@@ -1234,18 +1215,17 @@ function initLevel(levelIdx) {
 
     enemies = buildSixEnemiesForLevel(lvl, groundY, platforms);
 
-    // Бонуси + 1 ПЛЯШКА ГОРІЛКИ НА КОЖНОМУ РІВНІ (на 1-му рівні прив'язані до нижніх і верхніх платформ)
-    const p6 = platAt(6), p9 = platAt(9), p10 = platAt(10);
+    // Бонуси + 1 ПЛЯШКА ГОРІЛКИ НА КОЖНОМУ РІВНІ (на 1-му рівні прив'язані до платформ 1-го рівня)
     items = isLvl1OnlyBottom ? [
         { x: p0.x + Math.round(p0.w * 0.45), y: p0.y - 58, type: 'knife',   vx: 0, vy: 0, collected: false },
         { x: p1.x + Math.round(p1.w * 0.65), y: p1.y - 58, type: 'pistol',  vx: 0, vy: 0, collected: false },
         { x: p2.x + Math.round(p2.w * 0.48), y: p2.y - 58, type: 'heart',   vx: 0, vy: 0, collected: false },
-        { x: p9.x + Math.round(p9.w * 0.45), y: p9.y - 58, type: 'knife',   vx: 0, vy: 0, collected: false },
-        { x: p10.x + Math.round(p10.w * 0.45), y: p10.y - 58, type: 'heart', vx: 0, vy: 0, collected: false },
-        // Пляшка горілки висить над 4-ю платформою нижнього ярусу
+        { x: p4.x + Math.round(p4.w * 0.45), y: p4.y - 58, type: 'knife',   vx: 0, vy: 0, collected: false },
+        { x: p1.x + Math.round(p1.w * 0.30), y: p1.y - 58, type: 'heart',   vx: 0, vy: 0, collected: false },
+        // Пляшка горілки висить прямо над 4-ю платформою
         { x: p3.x + Math.round(p3.w * 0.50), y: p3.y - 74, type: 'vodka',   vx: 0, vy: 0, collected: false },
-        // Алмаз міні-гри (козак ловить яйця) на 2-му ярусі по центру рівня — гарантовано до фінішу!
-        { x: p6.x + Math.round(p6.w * 0.50), y: p6.y - 68, type: 'diamond', vx: 0, vy: 0, collected: false }
+        // Алмаз міні-гри висить прямо над останньою платформою
+        { x: p4.x + Math.round(p4.w * 0.72), y: p4.y - 68, type: 'diamond', vx: 0, vy: 0, collected: false }
     ] : [
         { x: 430,  y: groundY - 210, type: 'knife',  vx: 0, vy: 0, collected: false },
         { x: 820,  y: groundY - 540, type: 'pistol', vx: 0, vy: 0, collected: false },
