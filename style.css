@@ -381,21 +381,7 @@ button:active {
     gap: 6px;
 }
 
-.hud-left {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    background: transparent !important;
-    border: none !important;
-    box-shadow: none !important;
-    padding: 2px 6px;
-    font-size: 1rem;
-    font-weight: 800;
-    white-space: nowrap;
-    text-shadow: 0 2px 6px rgba(0, 0, 0, 0.9), 0 0 2px rgba(0, 0, 0, 0.95);
-}
-
-.hud-right {
+.hud-left, .hud-right {
     display: flex;
     align-items: center;
     gap: 8px;
@@ -407,6 +393,14 @@ button:active {
     font-size: 0.92rem;
     font-weight: 700;
     white-space: nowrap;
+}
+
+.hud-left #level-label {
+    background: rgba(255, 215, 0, 0.14);
+    border: 1px solid rgba(255, 215, 0, 0.45);
+    border-radius: 6px;
+    padding: 3px 10px;
+    color: #fff3c4;
 }
 
 .hud-trident {
