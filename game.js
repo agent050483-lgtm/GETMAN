@@ -980,24 +980,24 @@ function buildLevelPlatforms(lvl, groundY) {
 
     const ERA1_PLAT_BOOST = 1.32;
 
-    // Рівень 1 (1-ша епоха): збільшена вертикальна відстань між ярусами платформ
+    // Рівень 1 (1-ша епоха): нижній ярус + кілька ярусів вгору (2-й і 3-й поверхи) з великими платформами
     if (lvl.era === 0 && currentLevelIdx === 0) {
         const lvl1Layout = [
             // 1-й ярус (нижній)
-            { specIdx: 4, x: 240,  pathY: groundY - 165, w: 345 },
-            { specIdx: 0, x: 1220, pathY: groundY - 170, w: 485 },
-            { specIdx: 5, x: 2520, pathY: groundY - 165, w: 370 },
-            { specIdx: 1, x: 3560, pathY: groundY - 170, w: 495 },
-            { specIdx: 6, x: 4680, pathY: groundY - 165, w: 360 },
-            // 2-й ярус вгору (більша вертикальна дистанція ~260px)
-            { specIdx: 2, x: 640,  pathY: groundY - 425, w: 390 },
-            { specIdx: 3, x: 1860, pathY: groundY - 435, w: 430 },
-            { specIdx: 0, x: 3060, pathY: groundY - 430, w: 410 },
-            { specIdx: 7, x: 4180, pathY: groundY - 425, w: 370 },
-            // 3-й ярус вгору (більша вертикальна дистанція ~275px)
-            { specIdx: 1, x: 1180, pathY: groundY - 705, w: 440 },
-            { specIdx: 2, x: 2460, pathY: groundY - 715, w: 450 },
-            { specIdx: 3, x: 3680, pathY: groundY - 705, w: 420 }
+            { specIdx: 4, x: 240,  pathY: groundY - 150, w: 345 },
+            { specIdx: 0, x: 1220, pathY: groundY - 155, w: 485 },
+            { specIdx: 5, x: 2520, pathY: groundY - 150, w: 370 },
+            { specIdx: 1, x: 3560, pathY: groundY - 155, w: 495 },
+            { specIdx: 6, x: 4680, pathY: groundY - 150, w: 360 },
+            // 2-й ярус вгору
+            { specIdx: 2, x: 640,  pathY: groundY - 340, w: 390 },
+            { specIdx: 3, x: 1860, pathY: groundY - 350, w: 430 },
+            { specIdx: 0, x: 3060, pathY: groundY - 345, w: 410 },
+            { specIdx: 7, x: 4180, pathY: groundY - 340, w: 370 },
+            // 3-й ярус вгору (високі оглядові майданчики з міні-грою козака та яйцями)
+            { specIdx: 1, x: 1180, pathY: groundY - 535, w: 440 },
+            { specIdx: 2, x: 2460, pathY: groundY - 545, w: 450 },
+            { specIdx: 3, x: 3680, pathY: groundY - 535, w: 420 }
         ];
         return lvl1Layout.map(item => {
             const sp = COSSACK_PLAT_CATALOG[item.specIdx];
@@ -1016,30 +1016,30 @@ function buildLevelPlatforms(lvl, groundY) {
         });
     }
 
-    // Рівні 2–4 (1-ша епоха): збільшена вертикальна дистанція між ярусами та ширші горизонтальні проміжки
+    // Рівні 2–4 (1-ша епоха): збільшені платформи з ширшими проміжками між ними
     const layout = [
-        // Нижній ярус платформ (groundY - 165)
-        { specIdx: 4, x: 260,  pathY: groundY - 165, w: 330 },
-        { specIdx: 0, x: 1200, pathY: groundY - 165, w: 420 },
-        { specIdx: 5, x: 2380, pathY: groundY - 165, w: 350 },
-        { specIdx: 1, x: 3360, pathY: groundY - 165, w: 420 },
-        { specIdx: 2, x: 4540, pathY: groundY - 165, w: 415 },
+        // Нижній ярус платформ (groundY - 155)
+        { specIdx: 4, x: 260,  pathY: groundY - 155, w: 330 },
+        { specIdx: 0, x: 1200, pathY: groundY - 155, w: 420 },
+        { specIdx: 5, x: 2380, pathY: groundY - 155, w: 350 },
+        { specIdx: 1, x: 3360, pathY: groundY - 155, w: 420 },
+        { specIdx: 2, x: 4540, pathY: groundY - 155, w: 415 },
 
-        // Другий ярус (groundY - 455)
-        { specIdx: 6, x: 480,  pathY: groundY - 455, w: 360 },
-        { specIdx: 1, x: 1620, pathY: groundY - 455, w: 420 },
-        { specIdx: 7, x: 2820, pathY: groundY - 455, w: 350 },
-        { specIdx: 3, x: 3860, pathY: groundY - 455, w: 405 },
+        // Другий ярус (groundY - 395)
+        { specIdx: 6, x: 480,  pathY: groundY - 395, w: 360 },
+        { specIdx: 1, x: 1620, pathY: groundY - 395, w: 420 },
+        { specIdx: 7, x: 2820, pathY: groundY - 395, w: 350 },
+        { specIdx: 3, x: 3860, pathY: groundY - 395, w: 405 },
 
-        // Третій ярус (groundY - 715)
-        { specIdx: 2, x: 760,  pathY: groundY - 715, w: 405 },
-        { specIdx: 0, x: 2080, pathY: groundY - 715, w: 440 },
-        { specIdx: 5, x: 3360, pathY: groundY - 715, w: 385 },
+        // Третій ярус (groundY - 565)
+        { specIdx: 2, x: 760,  pathY: groundY - 565, w: 405 },
+        { specIdx: 0, x: 2080, pathY: groundY - 565, w: 440 },
+        { specIdx: 5, x: 3360, pathY: groundY - 565, w: 385 },
 
-        // Верхній ярус (groundY - 995)
-        { specIdx: 3, x: 1120, pathY: groundY - 995, w: 440 },
-        { specIdx: 0, x: 2620, pathY: groundY - 995, w: 505 },
-        { specIdx: 1, x: 4060, pathY: groundY - 995, w: 460 }
+        // Верхній ярус (groundY - 820)
+        { specIdx: 3, x: 1120, pathY: groundY - 820, w: 440 },
+        { specIdx: 0, x: 2620, pathY: groundY - 820, w: 505 },
+        { specIdx: 1, x: 4060, pathY: groundY - 820, w: 460 }
     ];
 
     return layout.map(item => {
@@ -1184,16 +1184,16 @@ function initLevel(levelIdx) {
     const p0 = platAt(0), p1 = platAt(1), p2 = platAt(2), p3 = platAt(3), p4 = platAt(4);
 
     ladders = lvl.flyingCar ? [] : (isLvl1OnlyBottom ? [
-        { x: 760,  y: groundY - 425, w: 54, h: 425 },
-        { x: 2020, y: groundY - 435, w: 54, h: 265 },
-        { x: 2660, y: groundY - 715, w: 54, h: 550 },
-        { x: 4320, y: groundY - 425, w: 54, h: 425 }
+        { x: 760,  y: groundY - 340, w: 54, h: 340 },
+        { x: 2020, y: groundY - 350, w: 54, h: 195 },
+        { x: 2660, y: groundY - 545, w: 54, h: 395 },
+        { x: 4320, y: groundY - 340, w: 54, h: 340 }
     ] : (lvl.era === 0 ? [
-        { x: 560,  y: groundY - 455, w: 54, h: 455 },
-        { x: 1740, y: groundY - 455, w: 54, h: 290 },
-        { x: 2220, y: groundY - 715, w: 54, h: 550 },
-        { x: 3480, y: groundY - 455, w: 54, h: 455 },
-        { x: 4180, y: groundY - 995, w: 54, h: 540 }
+        { x: 550,  y: groundY - 395, w: 54, h: 395 },
+        { x: 1480, y: groundY - 395, w: 54, h: 240 },
+        { x: 2040, y: groundY - 565, w: 54, h: 410 },
+        { x: 2740, y: groundY - 395, w: 54, h: 395 },
+        { x: 3180, y: groundY - 820, w: 54, h: 425 }
     ] : [
         { x: 560,  y: groundY - 330, w: 54, h: 330 },
         { x: 1560, y: groundY - 330, w: 54, h: 165 },
@@ -1202,14 +1202,14 @@ function initLevel(levelIdx) {
     ]));
 
     ropes = lvl.flyingCar ? [] : (isLvl1OnlyBottom ? [
-        { x: 1380, y: groundY - 705, h: 535 },
-        { x: 3260, y: groundY - 430, h: 430 },
-        { x: 3880, y: groundY - 705, h: 535 }
+        { x: 1380, y: groundY - 535, h: 380 },
+        { x: 3260, y: groundY - 345, h: 345 },
+        { x: 3880, y: groundY - 535, h: 380 }
     ] : (lvl.era === 0 ? [
-        { x: 960,  y: groundY - 715, h: 550 },
-        { x: 1360, y: groundY - 995, h: 540 },
-        { x: 2820, y: groundY - 995, h: 540 },
-        { x: 3960, y: groundY - 455, h: 455 }
+        { x: 930,  y: groundY - 565, h: 410 },
+        { x: 1260, y: groundY - 820, h: 425 },
+        { x: 2480, y: groundY - 820, h: 425 },
+        { x: 3320, y: groundY - 395, h: 395 }
     ] : [
         { x: 940,  y: groundY - 495, h: 330 },
         { x: 1220, y: groundY - 660, h: 330 },
@@ -1626,181 +1626,44 @@ function update() {
                 playSfx('vodka');
                 player.drunkTimer = 600;
                 spawnParticles(item.x + 15, item.y + 15, "#00e5ff", 22);
-            } else if (item.type === 'diamond') {
-                spawnParticles(item.x + 16, item.y + 16, "#00e5ff", 28);
-                updateHUD();
-                startMiniGameForLevel(currentLevelIdx);
-                return;
-            } else {
-                spawnParticles(item.x, item.y, "#ffd700", 12);
-            }
-            updateHUD();
-        }
-    }
+        } else if (item.type === 'diamond') {
+            const t = performance.now() * 0.005;
+            const pulse = Math.sin(t * 1.4) * 3;
+            ctx.save();
+            ctx.translate(item.x + 24, item.y + 20 + pulse * 0.4);
 
-    for (let i = projectiles.length - 1; i >= 0; i--) {
-        let p = projectiles[i];
-        p.x += p.vx;
-        p.y += p.vy;
-        if (p.type === 'knife' && !player.flyingCar) p.vy += 0.14;
+            const grad = ctx.createRadialGradient(0, 0, 4, 0, 0, 32 + pulse);
+            grad.addColorStop(0, "rgba(224, 247, 250, 0.95)");
+            grad.addColorStop(0.5, "rgba(0, 229, 255, 0.75)");
+            grad.addColorStop(0.85, "rgba(124, 77, 255, 0.45)");
+            grad.addColorStop(1, "rgba(0, 229, 255, 0)");
+            ctx.fillStyle = grad;
+            ctx.beginPath();
+            ctx.ellipse(0, 0, 26 + pulse * 0.6, 36 + pulse, 0, 0, Math.PI * 2);
+            ctx.fill();
 
-        let hitSomething = false;
-        for (let en of enemies) {
-            if (!en.defeated && en.hp > 0 && rectIntersect(p.x, p.y, 18, 12, en.x, en.y, en.w, en.h)) {
-                en.hp -= p.damage;
-                playSfx('enemy_hit');
-                spawnParticles(en.x + en.w / 2, en.y + en.h * 0.35, "#ff0000", 12);
-                if (en.hp <= 0 && !en.defeated) {
-                    en.defeated = true;
-                    onEnemyDefeated(en);
-                }
-                hitSomething = true;
-                break;
-            }
-        }
-        if (hitSomething || p.x < 0 || p.x > LEVEL_WIDTH) projectiles.splice(i, 1);
-    }
+            ctx.strokeStyle = "#00e5ff";
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            ctx.ellipse(0, 0, 19, 29, Math.sin(t) * 0.25, 0, Math.PI * 2);
+            ctx.stroke();
 
-    if (player.invulnTimer > 0) player.invulnTimer--;
-    if (Math.abs(player.vx) > 0.35 && player.jumpsLeft === 2 && !player.onClimbable) {
-        player.walkAnimTimer++;
-    } else {
-        player.walkAnimTimer = 0;
-    }
+            ctx.strokeStyle = "#b388ff";
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.ellipse(0, 0, 12, 20, -t * 1.2, 0, Math.PI * 2);
+            ctx.stroke();
 
-    if (player.attackTimer > 0) player.attackTimer--;
+            ctx.fillStyle = "#ffffff";
+            ctx.beginPath();
+            ctx.ellipse(0, 0, 5 + Math.sin(t * 2) * 1.5, 9 + Math.cos(t * 2) * 2, 0, 0, Math.PI * 2);
+            ctx.fill();
 
-    const nowSec = performance.now() * 0.003;
-    for (let en of enemies) {
-        if (en.defeated || en.hp <= 0) continue;
-        en.animPhase = (en.animPhase || 0) + 0.14;
-        const distX = (player.x + player.w / 2) - (en.x + en.w / 2);
-        const distY = Math.abs((player.y + player.h / 2) - (en.y + en.h / 2));
-        const isStreltsy = (en.spriteKey === 'enemy_b1_6');
-        const isNearPlayer = isStreltsy && Math.abs(distX) <= 135 && distY <= 95;
-        if (isNearPlayer) {
-            en.facingDir = distX >= 0 ? 1 : -1;
-            en.axeSwingTimer = (en.axeSwingTimer || 0) + 1;
-            en.x += en.vx * 0.35;
-        } else {
-            en.facingDir = en.vx < 0 ? -1 : 1;
-            en.axeSwingTimer = 0;
-            en.walkAnimTimer = (en.walkAnimTimer || 0) + 1;
-            en.x += en.vx;
-        }
-        if (en.x > en.startX + en.range) {
-            en.x = en.startX + en.range;
-            en.vx = -Math.abs(en.vx);
-        } else if (en.x < en.startX) {
-            en.x = en.startX;
-            en.vx = Math.abs(en.vx);
-        }
-        if (en.flying) {
-            en.y = en.baseY + Math.sin(nowSec * 2.1 + en.startX) * 18;
-        } else {
-            let floorY = groundY;
-            for (let plat of platforms) {
-                const footCenterX = en.x + en.w * 0.5;
-                if (footCenterX >= plat.x && footCenterX <= plat.x + plat.w && plat.y >= en.y + en.h * 0.5) {
-                    if (plat.y < floorY) floorY = plat.y;
-                }
-            }
-            en.vy = (en.vy || 0) + GRAVITY;
-            en.y += en.vy;
-            if (en.y + en.h >= floorY) {
-                en.y = floorY - en.h;
-                en.vy = 0;
-            }
-        }
-
-        if (player.invulnTimer === 0 &&
-            rectIntersect(player.x + 8, player.y + 8, player.w - 16, player.h - 14, en.x + 8, en.y + 8, en.w - 16, en.h - 14)) {
-            player.hp--;
-            player.invulnTimer = 60;
-            playSfx('enemy_hit');
-            if (!player.flyingCar) player.vy = -7;
-            updateHUD();
-            if (player.hp <= 0) {
-                endLevel(false);
-                return;
-            }
-        }
-    }
-
-    for (let i = particles.length - 1; i >= 0; i--) {
-        particles[i].x += particles[i].vx;
-        particles[i].y += particles[i].vy;
-        particles[i].life--;
-        if (particles[i].life <= 0) particles.splice(i, 1);
-    }
-
-    // КАМЕРА ПЛАВНО РУХАЄТЬСЯ ЗА ГЕРОЄМ ПО X ТА ПО Y (З ЛЕГКИМ ВІДДАЛЕННЯМ ДЛЯ БІЛЬШОГО ОГЛЯДУ РІВНЯ)
-    const CAMERA_ZOOM = 0.86;
-    const viewW = canvas.width / CAMERA_ZOOM;
-    const viewH = canvas.height / CAMERA_ZOOM;
-    const maxCamX = Math.max(0, LEVEL_WIDTH - viewW);
-    const maxCamY = Math.max(0, (groundY + 52) - viewH);
-
-    const targetCamX = Math.max(0, Math.min(maxCamX, player.x + player.w / 2 - viewW * 0.35));
-    const targetCamY = Math.max(0, Math.min(maxCamY, player.y + player.h / 2 - viewH * 0.58));
-
-    cameraX += (targetCamX - cameraX) * 0.16;
-    cameraY += (targetCamY - cameraY) * 0.16;
-
-    if (player.x >= LEVEL_FINISH_X) {
-        endLevel(true);
-    }
-}
-
-function endLevel(victory) {
-    gameRunning = false;
-    stopBgm();
-    if (!victory) {
-        playSfx('defeat');
-    }
-    const lvl = LEVELS[currentLevelIdx];
-    document.getElementById('end-title').innerText = victory ? "🏆 Рівень пройдено! Слава Україні!" : "💀 Тебе перемогли! Спробуй ще раз!";
-    document.getElementById('end-text').innerText = victory
-        ? `Ви успішно пройшли "${lvl.name}"! Шаблі про волю — рабів до раю не пускають!`
-        : `Тебе перемогли на рівні "${lvl.name}". Спробуйте ще раз!`;
-    document.getElementById('next-level-btn').classList.toggle('hidden', !victory);
-    document.getElementById('end-modal').classList.remove('hidden');
-}
-
-function updateHUD() {
-    const lvl = LEVELS[currentLevelIdx];
-    const hulkTag = player.scale >= 1.44 ? " (ХАЛК!)" : (player.scale > 1.05 ? ` (${player.scale.toFixed(1)}x)` : "");
-    document.getElementById('hp-bar').innerText = "❤️".repeat(Math.max(0, player.hp)) + hulkTag;
-    const lvlEl = document.getElementById('level-label'); if (lvlEl) lvlEl.innerText = lvl.shortTitle;
-    const coinEl = document.getElementById('coin-count');
-    if (coinEl) coinEl.innerText = `${player.coins || 0}`;
-    document.getElementById('knife-count').innerText = `${player.knives}`;
-    document.getElementById('pistol-ammo').innerText = `${player.pistolAmmo}`;
-}
-
-function drawPoppy(ctx, x, y, sway) {
-    ctx.save();
-    ctx.translate(x, y);
-    ctx.rotate(sway);
-    ctx.strokeStyle = "#2e7d32";
-    ctx.lineWidth = 2.2;
-    ctx.beginPath();
-    ctx.moveTo(0, 0);
-    ctx.lineTo(0, -14);
-    ctx.stroke();
-
-    ctx.fillStyle = "#e51c23";
-    ctx.beginPath();
-    ctx.arc(-3, -15, 4.2, 0, Math.PI * 2);
-    ctx.arc(3, -15, 4.2, 0, Math.PI * 2);
-    ctx.arc(0, -18, 4.2, 0, Math.PI * 2);
-    ctx.fill();
-
-    ctx.fillStyle = "#1b1b1b";
-    ctx.beginPath();
-    ctx.arc(0, -15, 2.1, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.restore();
+            ctx.font = "bold 14px Oswald, Arial";
+            ctx.textAlign = "center";
+            ctx.fillStyle = "#ffd700";
+            ctx.fillText("🌀 ПОРТАЛ", 0, -40);
+            ctx.restore();
 }
 
 function drawSeamlessBg(src, scrollDist, bgW, bgH) {
@@ -2098,78 +1961,24 @@ function drawWaistHighWheatField(ctx, startX, endX, groundY, heroH, nowSec) {
             ctx.fillStyle = "#ffeb3b";
             ctx.fillText("Горілка", item.x - 2, item.y - 10);
         } else if (item.type === 'diamond') {
-            const t = performance.now() * 0.004;
-            const pulse = Math.sin(t * 1.4) * 3.5;
-            const cx = item.x + 28;
-            const cy = item.y + 22;
-
+            const pulse = Math.sin(performance.now() * 0.006) * 4;
             ctx.save();
-            ctx.translate(cx, cy);
-
-            // Зовнішнє світіння порталу
-            const glow = ctx.createRadialGradient(0, 0, 6, 0, 0, 44 + pulse);
-            glow.addColorStop(0, "rgba(0, 245, 255, 0.72)");
-            glow.addColorStop(0.55, "rgba(138, 43, 226, 0.36)");
-            glow.addColorStop(1, "rgba(0, 245, 255, 0)");
-            ctx.fillStyle = glow;
+            ctx.translate(item.x + 24, item.y + 24 + pulse * 0.5);
+            ctx.fillStyle = "#00e5ff";
+            ctx.strokeStyle = "#ffffff";
+            ctx.lineWidth = 2;
             ctx.beginPath();
-            ctx.arc(0, 0, 44 + pulse, 0, Math.PI * 2);
+            ctx.moveTo(0, -22);
+            ctx.lineTo(20, -4);
+            ctx.lineTo(0, 22);
+            ctx.lineTo(-20, -4);
+            ctx.closePath();
             ctx.fill();
-
-            // Обертове зовнішнє кільце порталу
-            ctx.save();
-            ctx.rotate(t);
-            ctx.strokeStyle = "#00f5ff";
-            ctx.lineWidth = 3.2;
-            ctx.setLineDash([12, 7]);
-            ctx.beginPath();
-            ctx.ellipse(0, 0, 24 + pulse * 0.4, 34 + pulse * 0.6, 0, 0, Math.PI * 2);
             ctx.stroke();
-            ctx.restore();
-
-            // Внутрішнє обертове кільце у протилежний бік
-            ctx.save();
-            ctx.rotate(-t * 1.6);
-            ctx.strokeStyle = "#ffd700";
-            ctx.lineWidth = 2.2;
-            ctx.setLineDash([8, 6]);
-            ctx.beginPath();
-            ctx.ellipse(0, 0, 16, 24, 0, 0, Math.PI * 2);
-            ctx.stroke();
-            ctx.restore();
-
-            // Вируюча середина порталу
-            const coreGrad = ctx.createRadialGradient(0, 0, 2, 0, 0, 20);
-            coreGrad.addColorStop(0, "#ffffff");
-            coreGrad.addColorStop(0.45, "#00e5ff");
-            coreGrad.addColorStop(0.85, "#4c1d95");
-            coreGrad.addColorStop(1, "#090d16");
-            ctx.fillStyle = coreGrad;
-            ctx.beginPath();
-            ctx.ellipse(0, 0, 17, 25, 0, 0, Math.PI * 2);
-            ctx.fill();
-
-            // Анімовані іскри навколо порталу
-            for (let k = 0; k < 6; k++) {
-                const ang = t * 1.8 + (k * Math.PI) / 3;
-                const radX = 28 + Math.sin(t * 2 + k) * 4;
-                const radY = 36 + Math.cos(t * 2 + k) * 5;
-                const sx = Math.cos(ang) * radX;
-                const sy = Math.sin(ang) * radY;
-                ctx.fillStyle = k % 2 === 0 ? "#ffd700" : "#7ef9ff";
-                ctx.beginPath();
-                ctx.arc(sx, sy, 2.5, 0, Math.PI * 2);
-                ctx.fill();
-            }
-
-            // Підпис над порталом
             ctx.font = "bold 14px Oswald, Arial";
             ctx.textAlign = "center";
-            ctx.fillStyle = "#00f5ff";
-            ctx.strokeStyle = "rgba(0, 0, 0, 0.85)";
-            ctx.lineWidth = 3;
-            ctx.strokeText("🌀 ПОРТАЛ МІНІ-ГРИ", 0, -40);
-            ctx.fillText("🌀 ПОРТАЛ МІНІ-ГРИ", 0, -40);
+            ctx.fillStyle = "#ffd700";
+            ctx.fillText("💎 МІНІ-ГРА", 0, -28);
             ctx.restore();
         } else if (sprites[sprKey] && sprites[sprKey].loaded) {
             const itemDrawW = item.type === 'pistol' ? 66 : 54;
@@ -2482,20 +2291,20 @@ const mgInput = { left: false, right: false, up: false, down: false, action: fal
 
 const MINI_GAME_META = [
     // 1 епоха (0..3) — 1-ша міні-гра: Козак ловить яйця по центру екрана (чорно-білий гаджет)
-    { id: 0, title: "💎 Рівень 1: Козак ловить яйця", hint: "Кнопки ◀/▲/▼/▶ або клавіші — ставай козаком у 4 позиції по центру. За кожне спіймане яйце +1 монетка!" },
-    { id: 1, title: "💎 Рівень 2: Похід Маріо-козака", hint: "◀/▶ — рух, ▲ / Пробіл / Дія — стрибок через перешкоди та збір монет!" },
-    { id: 2, title: "💎 Рівень 3: Прорив крізь стрій", hint: "◀/▶/▲/▼ — рух у всі боки крізь перешкоди та збір монеток!" },
-    { id: 3, title: "💎 Рівень 4: Козацький тетріс", hint: "◀/▶ — зсув фігури, ▲ / Дія — поворот, ▼ — прискорення падіння!" },
+    { id: 0, title: "🌀 Рівень 1: Козак ловить яйця", hint: "Кнопки ◀/▲/▼/▶ або клавіші — ставай козаком у 4 позиції по центру. За кожне спіймане яйце +1 монетка!" },
+    { id: 1, title: "🌀 Рівень 2: Похід Маріо-козака", hint: "◀/▶ — рух, ▲ / Пробіл / Дія — стрибок через перешкоди та збір монет!" },
+    { id: 2, title: "🌀 Рівень 3: Прорив крізь стрій", hint: "◀/▶/▲/▼ — рух у всі боки крізь перешкоди та збір монеток!" },
+    { id: 3, title: "🌀 Рівень 4: Козацький тетріс", hint: "◀/▶ — зсув фігури, ▲ / Дія — поворот, ▼ — прискорення падіння!" },
     // 2 епоха (4..7)
-    { id: 4, title: "💎 Рівень 5: Перископ — Крейсер «Москва»", hint: "◀/▶/▲/▼ або миша — приціл у перископі. Пробіл / Клік / Дія — залп!" },
-    { id: 5, title: "💎 Рівень 6: Контра 8-біт", hint: "◀/▶/▲/▼ — рух бійця, Пробіл / Клік / Дія — 8-бітний постріл!" },
-    { id: 6, title: "💎 Рівень 7: Снайперський рубіж", hint: "Наводь приціл (◀/▶/▲/▼ або миша) та тисни Пробіл / Клік / Дія!" },
-    { id: 7, title: "💎 Рівень 8: Арканоїд Перемоги", hint: "◀/▶ або миша — рух платформи, відбивай снаряд по блоках мосту!" },
+    { id: 4, title: "🌀 Рівень 5: Перископ — Крейсер «Москва»", hint: "◀/▶/▲/▼ або миша — приціл у перископі. Пробіл / Клік / Дія — залп!" },
+    { id: 5, title: "🌀 Рівень 6: Контра 8-біт", hint: "◀/▶/▲/▼ — рух бійця, Пробіл / Клік / Дія — 8-бітний постріл!" },
+    { id: 6, title: "🌀 Рівень 7: Снайперський рубіж", hint: "Наводь приціл (◀/▶/▲/▼ або миша) та тисни Пробіл / Клік / Дія!" },
+    { id: 7, title: "🌀 Рівень 8: Арканоїд Перемоги", hint: "◀/▶ або миша — рух платформи, відбивай снаряд по блоках мосту!" },
     // 3 епоха (8..11)
-    { id: 8, title: "💎 Рівень 9: Крейзі Таксі Майбутнього", hint: "◀/▶/▲/▼ — кермуй таксі, забирай пасажирів і збирай монетки!" },
-    { id: 9, title: "💎 Рівень 10: Біткоїн-автомати", hint: "Тисни Пробіл / Клік / «Дія» або будь-яку кнопку, щоб крутити барабани та вибивати монети!" },
-    { id: 10, title: "💎 Рівень 11: Ранер на літаючому авто", hint: "▲/▼/◀/▶ — керування польотом, облітай перешкоди та збирай монетки!" },
-    { id: 11, title: "💎 Рівень 12: Пошук артефактів майбутнього", hint: "Клікай, наводь курсор або рухай приціл ◀/▶/▲/▼ до артефактів!" }
+    { id: 8, title: "🌀 Рівень 9: Крейзі Таксі Майбутнього", hint: "◀/▶/▲/▼ — кермуй таксі, забирай пасажирів і збирай монетки!" },
+    { id: 9, title: "🌀 Рівень 10: Біткоїн-автомати", hint: "Тисни Пробіл / Клік / «Дія» або будь-яку кнопку, щоб крутити барабани та вибивати монети!" },
+    { id: 10, title: "🌀 Рівень 11: Ранер на літаючому авто", hint: "▲/▼/◀/▶ — керування польотом, облітай перешкоди та збирай монетки!" },
+    { id: 11, title: "🌀 Рівень 12: Пошук артефактів майбутнього", hint: "Клікай, наводь курсор або рухай приціл ◀/▶/▲/▼ до артефактів!" }
 ];
 
 const TETROMINOES_MG = [
